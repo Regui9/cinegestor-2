@@ -1,5 +1,11 @@
 # Roadmap
 
+## Beyond the Frame · Rediseño de frontend
+- [x] Iteración 1. Sistema visual global, navegación y Home con película central, vistas laterales, tira de fotogramas y cuatro colecciones reales. Navegación por teclado, arrastre, gesto táctil, desplazamiento horizontal y controles visibles. Respeta la preferencia de movimiento reducido.
+- [ ] Explore · The Film Archive. Conservar filtros, búsqueda y paginación. Incorporar resultados numerados, modos Gallery e Index y vista previa de póster al pasar el cursor o enfocar.
+- [ ] Movie Details · The Frame. Componer póster, fotograma, datos, sinopsis, reparto y similares. Integrar un control de tráiler con transición de proyección y reproductor oficial de YouTube.
+- [ ] What should I watch? Convertir el formulario en cuatro pasos de ánimo, géneros, tiempo y resultados. Conservar la nota mínima y las preferencias. Mostrar el puntaje del recomendador como una medida de compatibilidad, sin interpretarlo como probabilidad.
+
 ## Etapa 1 · MVP
 - [x] Analizar CineGestor UTN y crear repositorio independiente con créditos.
 - [x] Configurar Java 21, Spring Boot, Maven Wrapper, REST, validación, manejo de errores y Swagger.

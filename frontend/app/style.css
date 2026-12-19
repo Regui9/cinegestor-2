@@ -3,15 +3,17 @@
 }
 :root {
   color-scheme: dark;
-  --bg: #0c0c10;
+  --bg: #10100f;
   --line: #ffffff24;
-  --accent: #bfabff;
-  --pad: 5vw;
+  --accent: #ff6038;
+  --pad: 4vw;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --head: 82px;
 }
 body {
   margin: 0;
   background: var(--bg);
-  color: #faf9ff;
+  color: #f4f1e9;
   font:
     500 15px "Manrope Variable",
     sans-serif;
@@ -56,7 +58,6 @@ nav a,
 .actions,
 .row,
 .meta,
-.pager,
 .score,
 .notice,
 footer,
@@ -68,72 +69,14 @@ footer,
   align-items: center;
   gap: 14px;
 }
-header {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 2;
-  height: 88px;
-  padding: 0 var(--pad);
-  justify-content: space-between;
-  background: linear-gradient(#08080bbd, transparent);
-}
-.brand {
-  font-size: 22px;
-  letter-spacing: -1px;
-  gap: 10px;
-}
-.brand i {
-  width: 30px;
-  height: 30px;
-  display: block;
-  background: var(--accent);
-  border-radius: 50%;
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 30%,
-    45% 30%,
-    45% 70%,
-    100% 70%,
-    100% 100%,
-    0 100%
-  );
-}
-nav {
-  gap: 36px;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-nav a {
-  font-size: 14px;
-  font-weight: 700;
-  color: #d2ced9;
-  gap: 8px;
-  padding: 12px 0;
-  border-bottom: 2px solid transparent;
-}
-nav a[aria-current] {
-  border-color: var(--accent);
-  color: white;
-}
-nav svg {
-  display: none;
-}
-nav a:last-child svg {
-  display: block;
-  color: var(--accent);
-}
 .circle,
 .primary,
-.secondary,
 .chips > * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 11px;
-  border-radius: 60px;
+  border-radius: 2px;
   padding: 0 23px;
   height: 48px;
   font-weight: 800;
@@ -158,14 +101,10 @@ nav a:last-child svg {
 }
 .primary:hover {
   color: black;
-  background: #d5c9ff;
+  background: #ff896b;
   transform: translateY(-2px);
 }
-.secondary,
-.pager .circle {
-  background: #14131a77;
-  backdrop-filter: blur(12px);
-}
+
 main {
   min-height: 85vh;
 }
@@ -236,12 +175,7 @@ p {
   margin: 20px 0 30px;
   max-width: 58ch;
 }
-.clamp {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+
 .meta {
   flex-wrap: wrap;
   font-size: 14px;
@@ -256,14 +190,7 @@ p {
   color: var(--accent);
   font-weight: 800;
 }
-.pager {
-  position: absolute;
-  right: var(--pad);
-  bottom: 12%;
-  font-size: 13px;
-  font-weight: 700;
-}
-.pager span,
+
 small {
   color: #acaab6;
 }
@@ -274,9 +201,7 @@ small {
   margin-right: 6px;
   color: white;
 }
-section,
-.shelves > .chips,
-.shelves > .notice {
+section {
   margin: 0 var(--pad) 52px;
 }
 .row {
@@ -345,13 +270,7 @@ h2 {
   font-size: 13px;
   font-weight: 600;
 }
-.shelves .chips {
-  overflow: auto;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-  padding-bottom: 12px;
-  scrollbar-width: thin;
-}
+
 .wrap {
   padding: 150px var(--pad) 70px;
 }
@@ -439,15 +358,15 @@ select,
 [aria-pressed="true"],
 .moods [aria-pressed="true"] {
   border-color: var(--accent);
-  background: #312742;
-  color: #e3d9ff;
+  background: #38201a;
+  color: #fff0e9;
 }
 .notice {
   flex-wrap: wrap;
   border-left: 2px solid var(--accent);
   padding: 16px 22px;
   color: #d0cdd9;
-  background: #18171e;
+  background: #1c1c1a;
   margin: 24px 0;
 }
 .notice button,
@@ -503,11 +422,6 @@ footer img {
   }
 }
 @media (max-width: 1000px) {
-  nav {
-    position: static;
-    transform: none;
-    gap: 20px;
-  }
   .grid {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -520,23 +434,6 @@ footer img {
   }
 }
 @media (max-width: 740px) {
-  header {
-    height: 70px;
-    background: #0c0c10;
-  }
-  nav {
-    position: absolute;
-    top: 70px;
-    left: 0;
-    right: 0;
-    background: #0c0c10;
-    justify-content: space-between;
-    gap: 5px;
-    padding: 0 var(--pad);
-  }
-  nav a {
-    font-size: 13px;
-  }
   .hero {
     padding: 310px var(--pad) 80px;
     min-height: 720px;
@@ -550,14 +447,12 @@ footer img {
   .hero:after {
     top: 110px;
     height: 421px;
-    background: linear-gradient(transparent 18%, #0c0c1099 50%, var(--bg) 98%);
+    background: linear-gradient(transparent 18%, #10100f99 50%, var(--bg) 98%);
   }
   .copy {
     max-width: 100%;
   }
-  .pager {
-    bottom: 16px;
-  }
+
   p {
     font-size: 15px;
   }
@@ -565,8 +460,7 @@ footer img {
     gap: 10px;
     flex-wrap: wrap;
   }
-  .primary,
-  .secondary {
+  .primary {
     padding: 0 16px;
     font-size: 13px;
   }

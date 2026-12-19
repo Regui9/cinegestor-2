@@ -1,5 +1,6 @@
 # Decisiones técnicas
 
+- Beyond the Frame usa React y CSS para controlar una única galería con las colecciones existentes de Spring. Las vistas laterales y la tira usan imágenes de TMDB. Se mantiene un acento naranja estable para identificar controles, foco y selección en películas de distintos colores. La interfaz no requiere un motor de animación ni nuevas dependencias.
 - Base revisada en [6d11da7](https://github.com/Grupo-progra-2/tpFinal/tree/6d11da7). Del modelo Pelicula se conservan ID, título, género y minutos. Los géneros ahora son múltiples y el ID pertenece a TMDB. La división entre presentación, GestorCine y DAO inspira controller, service e integration. Las validaciones y errores de dominio se adaptan a Bean Validation y ProblemDetail. No se copiaron clases JavaFX ni consultas JDBC de reservas, salas o funciones.
 - Un proceso Spring Boot y un frontend Next.js. Sin catálogo local ni capas vacías de persistencia o seguridad. Las imágenes usan el CDN público, la API autenticada solo se consulta desde Java.
 - RestClient con conexión de 3 s y lectura de 7 s por solicitud. La ficha pide créditos, videos y similares juntos. Una búsqueda por título con límite de minutos necesita una consulta adicional por candidato que supere los demás filtros. Puede ser lenta. Se conserva la paginación de origen para evitar descargar el catálogo entero.

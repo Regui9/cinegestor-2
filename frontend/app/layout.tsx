@@ -1,9 +1,10 @@
 import "@fontsource-variable/manrope";
 import "./style.css";
+import "./navigation.css";
 import { Header } from "./ui";
 
 export const metadata = {
-  title: "CineGestor · VUELA",
+  title: "CineGestor — Beyond the Frame",
   description: "Explore cinema and find a film for your mood.",
 };
 

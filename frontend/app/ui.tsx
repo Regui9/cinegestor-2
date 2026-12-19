@@ -2,15 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Compass,
-  Home,
-  Search,
-  Sparkles,
-  Star,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Search, Star } from "lucide-react";
 
 export type Genre = { id: number; name: string };
 export type Movie = {
@@ -30,35 +22,43 @@ export function Header() {
   const path = usePathname();
   return (
     <header>
-      <Link href="/" className="brand">
-        <i />
-        <strong>CineGestor</strong>
+      <Link href="/" className="brand" aria-label="CineGestor home">
+        <svg
+          viewBox="0 0 42 32"
+          width="39"
+          height="30"
+          aria-hidden="true"
+          fill="currentColor"
+        >
+          <path d="M10 1H18L8 31H0ZM22 1H30L20 31H12ZM34 1H42L32 31H24Z" />
+        </svg>
+        CineGestor
       </Link>
-      <nav>
-        {(
-          [
-            ["/", "Home", Home],
-            ["/explore", "Explore", Compass],
-            ["/watch", "What should I watch?", Sparkles],
-          ] as const
-        ).map(([url, label, Icon]) => (
+      <nav aria-label="Main">
+        {[
+          ["/", "Home"],
+          ["/explore", "Explore"],
+          ["/watch", "What should I watch?"],
+        ].map(([url, label]) => (
           <Link
             key={url}
             href={url}
             aria-current={path === url ? "page" : undefined}
           >
-            <Icon size={17} />
             {label}
           </Link>
         ))}
       </nav>
-      <Link className="circle" href="/explore?focus=1" aria-label="Search">
-        <Search size={21} />
+      <Link
+        className="lookup"
+        href="/explore?focus=1"
+        aria-label="Search films"
+      >
+        <Search size={19} aria-hidden="true" /> Search
       </Link>
     </header>
   );
 }
-
 export function useApi<T>(path: string, body?: string) {
   const [state, set] = useState<{ key: string; data?: T; error?: string }>({
     key: "",
