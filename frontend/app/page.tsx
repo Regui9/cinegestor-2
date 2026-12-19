@@ -13,10 +13,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 function Player({
   id,
+  alternatives,
   title,
   close,
 }: {
   id: string;
+  alternatives?: string[];
   title: string;
   close: () => void;
 }) {
@@ -46,7 +48,7 @@ function Player({
           <X />
         </button>
       </div>
-      <Trailer id={id} title={title} />
+      <Trailer id={id} title={title} alternatives={alternatives} />
     </dialog>
   );
 }
@@ -64,7 +66,7 @@ export default function ZappReel() {
   const movies = list.data ?? [];
   const film = movies[channel];
   const genres = useBroadcast<Genre[]>("genres");
-  const video = useBroadcast<{ trailer: string | null }>(
+  const video = useBroadcast<{ trailer: string | null; trailers?: string[] }>(
     on && film ? "movies/" + film.id : "",
   );
   const trailer = video.data?.trailer;
@@ -349,7 +351,12 @@ export default function ZappReel() {
           </div>
         </div>
         {playing && trailer && (
-          <Player id={trailer} title={film.title} close={() => play(false)} />
+          <Player
+            id={trailer}
+            alternatives={video.data?.trailers}
+            title={film.title}
+            close={() => play(false)}
+          />
         )}
       </div>
     </div>

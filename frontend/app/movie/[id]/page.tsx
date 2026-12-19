@@ -10,6 +10,7 @@ type Details = {
   minutes: number;
   cast: string[];
   trailer: string | null;
+  trailers?: string[];
   similar: Movie[];
 };
 export default function MoviePage() {
@@ -57,7 +58,7 @@ export default function MoviePage() {
           >
             <X />
           </button>
-          <Trailer id={trailer} title={m.title} />
+          <Trailer id={trailer} title={m.title} alternatives={data.trailers} />
         </dialog>
       )}
       {!!similar.length && <Rail title="Similar films" movies={similar} />}
