@@ -83,10 +83,13 @@ public class Tmdb {
             throw new CatalogError(BAD_GATEWAY, "Invalid catalog response.");
         if (m.path("adult").asBoolean()) throw new CatalogError(NOT_FOUND, "Movie not found.");
         var cast = m.path("credits").path("cast").valueStream().limit(8).map(c -> c.path("name").asText()).toList();
-        var trailer = m.path("videos").path("results").valueStream()
+        var trailers = m.path("videos").path("results").valueStream()
                 .filter(v -> v.path("official").asBoolean() && "YouTube".equals(v.path("site").asText())
                         && "Trailer".equals(v.path("type").asText()))
-                .map(v -> v.path("key").asText()).filter(k -> k.matches("[a-zA-Z0-9_-]{11}")).findFirst().orElse(null);
-        return new Details(movie(m), m.path("runtime").asInt(), cast, trailer, movies(m.path("similar")));
+                .map(v -> v.path("key").asText()).filter(k -> k.matches("[a-zA-Z0-9_-]{11}"))
+                .distinct().toList();
+        // Retain the original single-key contract for existing clients.
+        return new Details(movie(m), m.path("runtime").asInt(), cast,
+                trailers.isEmpty() ? null : trailers.getFirst(), movies(m.path("similar")), trailers);
     }
 }

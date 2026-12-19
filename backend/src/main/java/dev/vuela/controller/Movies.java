@@ -4,6 +4,7 @@ import dev.vuela.dto.Catalog.*;
 import dev.vuela.service.CatalogService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -23,12 +24,16 @@ public class Movies {
     }
 
     @GetMapping("/movies")
+    @Operation(summary = "Get a ranked TV lineup or search films",
+            description = "period=month or year takes priority over other filters. Returns up to ten distinct releases through today, ordered by TMDB rating with at least 100 votes.")
     public Page explore(@Valid @ParameterObject @ModelAttribute Search search,
                         @RequestParam(required=false) Period period) {
         return period == null ? catalog.explore(search) : catalog.broadcast(period);
     }
 
     @GetMapping("/movies/{id}")
+    @Operation(summary = "Get film details and official YouTube trailer IDs",
+            description = "trailers contains unique official trailer IDs in TMDB order. trailer is the first ID or null. YouTube determines embed availability.")
     public Details details(@PathVariable @Positive int id) { return catalog.details(id); }
 
     @PostMapping("/recommendations")

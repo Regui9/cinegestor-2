@@ -10,7 +10,8 @@ public final class Catalog {
     public record Movie(int id, String title, String overview, String date, double rating,
                         String poster, String backdrop, List<Integer> genres) {}
     public record Page(List<Movie> movies, int page, int pages) {}
-    public record Details(Movie movie, int minutes, List<String> cast, String trailer, List<Movie> similar) {}
+    public record Details(Movie movie, int minutes, List<String> cast, String trailer,
+                          List<Movie> similar, List<String> trailers) {}
 
     public enum Shelf { popular, trending, top_rated, upcoming }
     public enum Period { month, year }

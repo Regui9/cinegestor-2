@@ -60,11 +60,14 @@ class CatalogHttpTests {
             {"site":"YouTube","official":true,"type":"Teaser","key":"teaser00001"},
             {"site":"Vimeo","official":true,"type":"Trailer","key":"othersite01"},
             {"site":"YouTube","official":true,"type":"Trailer","key":"invalid/url"},
-            {"site":"YouTube","official":true,"type":"Trailer","key":"fixture_0-1"}
+            {"site":"YouTube","official":true,"type":"Trailer","key":"fixture_0-1"},
+            {"site":"YouTube","official":true,"type":"Trailer","key":"fixture_0-1"},
+            {"site":"YouTube","official":true,"type":"Trailer","key":"fixture_0-2"}
             """);
         for(int i=0;i<2;i++) {
             api.perform(get("/api/movies/1")).andExpect(status().isOk())
-                    .andExpect(jsonPath("$.trailer").value("fixture_0-1"));
+                    .andExpect(jsonPath("$.trailer").value("fixture_0-1"))
+                    .andExpect(jsonPath("$.trailers", contains("fixture_0-1", "fixture_0-2")));
         }
     }
 
@@ -74,7 +77,8 @@ class CatalogHttpTests {
             {"site":"YouTube","official":true,"type":"Trailer","key":"short"}
             """);
         api.perform(get("/api/movies/1")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.trailer").value(nullValue()));
+                .andExpect(jsonPath("$.trailer").value(nullValue()))
+                .andExpect(jsonPath("$.trailers").isEmpty());
     }
 
     @Test void cacheSeparatesDatesAndCoalescesRepeatedRequests() throws Exception {
