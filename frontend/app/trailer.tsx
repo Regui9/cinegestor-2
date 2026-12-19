@@ -15,7 +15,11 @@ export function Trailer({ id, title }: { id: string; title: string }) {
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
       />
-      <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener">
+      <a
+        href={`https://www.youtube.com/watch?v=${id}`}
+        target="_blank"
+        rel="noopener"
+      >
         Watch on YouTube ↗
       </a>
     </>

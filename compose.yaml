@@ -1,0 +1,15 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      TMDB_TOKEN: ${TMDB_TOKEN:-}
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:8080
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    restart: unless-stopped
