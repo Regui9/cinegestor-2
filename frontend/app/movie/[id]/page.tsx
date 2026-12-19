@@ -3,6 +3,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Play, X } from "lucide-react";
 import { cdn, Meta, Movie, Rail, useApi } from "../../ui";
+import { Trailer } from "../../trailer";
 
 type Details = {
   movie: Movie;
@@ -56,23 +57,7 @@ export default function MoviePage() {
           >
             <X />
           </button>
-          <iframe
-            title={m.title + " trailer"}
-            src={
-              "https://www.youtube-nocookie.com/embed/" +
-              trailer +
-              "?autoplay=1"
-            }
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowFullScreen
-          />
-          <a
-            href={"https://www.youtube.com/watch?v=" + trailer}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Watch on YouTube ↗
-          </a>
+          <Trailer id={trailer} title={m.title} />
         </dialog>
       )}
       {!!similar.length && <Rail title="Similar films" movies={similar} />}

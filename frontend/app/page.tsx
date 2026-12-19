@@ -6,6 +6,7 @@ import { Power, Play, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cdn, Genre, Movie } from "./ui";
 import { useBroadcast } from "./broadcast";
 import { mountCamera } from "./camera";
+import { Trailer } from "./trailer";
 import s from "./air.module.css";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -45,19 +46,7 @@ function Player({
           <X />
         </button>
       </div>
-      <iframe
-        title={title + " official trailer"}
-        src={"https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1"}
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        allowFullScreen
-      />
-      <a
-        href={"https://www.youtube.com/watch?v=" + id}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Watch on YouTube ↗
-      </a>
+      <Trailer id={id} title={title} />
     </dialog>
   );
 }
