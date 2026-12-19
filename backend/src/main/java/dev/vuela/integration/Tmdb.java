@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import dev.vuela.dto.Catalog.*;
 import dev.vuela.exception.CatalogError;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.*;
 import java.util.*;
@@ -20,7 +21,7 @@ public class Tmdb {
     }
 
     public JsonNode get(String path, Map<String, ?> params) {
-        if (token.isBlank()) throw new CatalogError(SERVICE_UNAVAILABLE, "Set TMDB_TOKEN and restart Spring Boot.");
+        if (token.isBlank()) throw new CatalogError(SERVICE_UNAVAILABLE, "Catalog unavailable.");
         try {
             var data = client.get().uri(uri -> {
                 uri.path(path).queryParam("language", "en-US");
@@ -31,7 +32,7 @@ public class Tmdb {
             return data;
         } catch (RestClientResponseException e) {
             throw switch (e.getStatusCode().value()) {
-                case 401, 403 -> new CatalogError(SERVICE_UNAVAILABLE, "Check the TMDB read access token.");
+                case 401, 403 -> new CatalogError(SERVICE_UNAVAILABLE, "Catalog unavailable.");
                 case 404 -> new CatalogError(NOT_FOUND, "Movie not found.");
                 case 429 -> new CatalogError(TOO_MANY_REQUESTS, "Catalog busy. Please retry shortly.");
                 default -> new CatalogError(BAD_GATEWAY, "Catalog unavailable.");
@@ -43,8 +44,15 @@ public class Tmdb {
         }
     }
 
+    private JsonNode array(JsonNode body, String field) {
+        var values = body.path(field);
+        if (!values.isArray()) throw new CatalogError(BAD_GATEWAY, "Invalid catalog response.");
+        return values;
+    }
+
+    @Cacheable(value = "genres", sync = true)
     public List<Genre> genres() {
-        return get("/genre/movie/list", Map.of()).path("genres").valueStream()
+        return array(get("/genre/movie/list", Map.of()), "genres").valueStream()
                 .map(g -> new Genre(g.path("id").asInt(), g.path("name").asText())).toList();
     }
 
@@ -60,13 +68,19 @@ public class Tmdb {
         return data.path("results").valueStream().filter(m -> !m.path("adult").asBoolean()).map(this::movie).toList();
     }
 
+    // Freeze the parameters before caching. Some callers reuse the map for the next page.
+    @Cacheable(value = "pages", key = "{#p0, T(java.util.Map).copyOf(#p1)}", sync = true)
     public Page page(String path, Map<String, ?> params) {
         var data = get(path, params);
+        array(data, "results");
         return new Page(movies(data), data.path("page").asInt(), Math.min(500, data.path("total_pages").asInt()));
     }
 
+    @Cacheable(value = "details", sync = true)
     public Details details(int id) {
         var m = get("/movie/" + id, Map.of("append_to_response","credits,videos,similar"));
+        if (m.path("id").asInt() != id || !m.path("title").isTextual())
+            throw new CatalogError(BAD_GATEWAY, "Invalid catalog response.");
         if (m.path("adult").asBoolean()) throw new CatalogError(NOT_FOUND, "Movie not found.");
         var cast = m.path("credits").path("cast").valueStream().limit(8).map(c -> c.path("name").asText()).toList();
         var trailer = m.path("videos").path("results").valueStream()

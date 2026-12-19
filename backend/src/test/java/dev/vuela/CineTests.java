@@ -10,6 +10,10 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -28,13 +32,14 @@ class CineTests {
 
     @Test void programmingUsesCurrentDatesAndTenHighestRatings() {
         var provider = mock(Tmdb.class);
-        var today = java.time.LocalDate.now();
+        var clock = Clock.fixed(Instant.parse("2026-06-15T11:00:00Z"), ZoneOffset.UTC);
+        var today = LocalDate.now(clock);
         var films = java.util.stream.IntStream.rangeClosed(1,12)
-                .mapToObj(i -> new Movie(i,"Test","","",i/2.0,null,null,List.of())).toList();
+                .mapToObj(i -> new Movie(i,"Test","",today.toString(),i/2.0,null,null,List.of())).toList();
         var withDuplicate = new java.util.ArrayList<>(films);
         withDuplicate.add(films.getLast());
         when(provider.page(anyString(),anyMap())).thenReturn(new Page(withDuplicate,1,2));
-        var service = new CatalogService(provider,new Ranker());
+        var service = new CatalogService(provider,new Ranker(),clock);
         for (var period : Period.values()) {
             var result = service.broadcast(period);
             assertEquals(10, result.movies().size());
@@ -68,7 +73,7 @@ class CineTests {
     @Test void durationIsAHardFilter() {
         var provider = mock(Tmdb.class);
         when(provider.page(anyString(),anyMap())).thenReturn(new Page(List.of(),1,0));
-        new CatalogService(provider,new Ranker()).recommend(new Taste(Mood.intense,List.of(),90,6,Preference.recent));
+        new CatalogService(provider,new Ranker(),Clock.systemUTC()).recommend(new Taste(Mood.intense,List.of(),90,6,Preference.recent));
         verify(provider).page(eq("/discover/movie"),argThat(p ->
                 Integer.valueOf(90).equals(p.get("with_runtime.lte")) && Integer.valueOf(1).equals(p.get("with_runtime.gte"))));
     }

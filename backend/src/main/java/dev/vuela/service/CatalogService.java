@@ -5,23 +5,27 @@ import dev.vuela.integration.Tmdb;
 import dev.vuela.recommendation.Ranker;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
+import java.time.Clock;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 @Service
 public class CatalogService {
     private final Tmdb tmdb;
     private final Ranker ranker;
+    private final Clock clock;
 
-    public CatalogService(Tmdb tmdb, Ranker ranker) {
+    public CatalogService(Tmdb tmdb, Ranker ranker, Clock clock) {
         this.tmdb = tmdb;
         this.ranker = ranker;
+        this.clock = clock;
     }
 
     public List<Genre> genres() { return tmdb.genres(); }
     public Details details(int id) { return tmdb.details(id); }
 
     public Page broadcast(Period period) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         LocalDate start = period == Period.month ? today.withDayOfMonth(1) : today.withDayOfYear(1);
         var ranked = tmdb.page("/discover/movie", Map.of(
                 "primary_release_date.gte", start,
@@ -31,10 +35,20 @@ public class CatalogService {
                 "sort_by", "vote_average.desc"));
         var seen = new HashSet<Integer>();
         var channels = ranked.movies().stream()
+                .filter(movie -> releasedBetween(movie.date(), start, today))
                 .sorted(Comparator.comparingDouble(Movie::rating).reversed())
                 .filter(movie -> seen.add(movie.id()))
                 .limit(10).toList();
         return new Page(channels, 1, 1);
+    }
+
+    private boolean releasedBetween(String date, LocalDate start, LocalDate end) {
+        try {
+            LocalDate release = LocalDate.parse(date);
+            return !release.isBefore(start) && !release.isAfter(end);
+        } catch (DateTimeParseException missingDate) {
+            return false;
+        }
     }
 
     public Page shelf(Shelf shelf, int page) {
@@ -87,7 +101,7 @@ public class CatalogService {
     }
 
     public List<Pick> recommend(Taste taste) {
-        var today = LocalDate.now();
+        var today = LocalDate.now(clock);
         Map<String,Object> params = new HashMap<>();
         params.put("with_runtime.gte", 1);
         params.put("with_runtime.lte", taste.minutes());
