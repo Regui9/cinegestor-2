@@ -1,10 +1,15 @@
-﻿# CineGestor 2.0
+# CineGestor 2.0 — On Air
 
-A movie discovery app built for the VUELA portfolio. A Java 21 backend integrates with TMDB, serves a REST API and ranks movies according to the viewer’s mood, preferences and available time. The Next.js interface presents film details and embeds official YouTube trailers.
+An interactive CRT television for discovering films through official trailers. The Next.js scene uses CSS perspective, original textures and HTML controls. A Java 21 backend selects up to ten releases per period from TMDB.
 
 ## Features
 
-- **Home** highlights a featured film, weekly trends, popular titles, top-rated movies and upcoming releases.
+- **Power** turns the television on or off. Click the screen to turn it on, or press P.
+- **Tune** with the channel buttons, left and right arrow keys, a swipe across the glass or a drag on the dial.
+- **Month / Year** selects films released from the start of the current calendar month or year through today (Spring server date). TMDB Discover ranks by descending average score with at least 100 votes. A period may have fewer than ten qualifying titles.
+- **Play trailer** or press T to open the official YouTube player when a trailer is available. Escape closes it. Scrolling changes the camera angle unless reduced motion is enabled.
+
+### Earlier experiments retained outside the main navigation
 - **Explore** supports title search, genre, year, minimum rating, runtime, sorting and pagination.
 - **Movie details** include a synopsis, cast, release year, genres, runtime, rating, similar films and an official trailer when available.
 - **What should I watch?** recommends up to 12 films. Runtime and minimum rating are hard limits. The Java ranking algorithm awards up to 30 points for mood, 30 for preferred genres, 25 for audience rating and 15 for viewing preferences.
@@ -57,6 +62,7 @@ Open [CineGestor](http://localhost:3000) or explore the API in [Swagger UI](http
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/genres` | List genre names and IDs |
+| GET | `/api/movies?period=month` | On Air lineup. Use `period=year` for the annual selection. The period takes precedence over catalog filters. |
 | GET | `/api/shelves/{shelf}` | Browse trending, popular, top_rated or upcoming titles |
 | GET | `/api/movies?genre=28&minutes=120&rating=7&page=1` | Discover movies or add `q` to search by title |
 | GET | `/api/movies/{id}` | Retrieve movie details |

@@ -23,8 +23,9 @@ public class Movies {
     }
 
     @GetMapping("/movies")
-    public Page explore(@Valid @ParameterObject @ModelAttribute Search search) {
-        return catalog.explore(search);
+    public Page explore(@Valid @ParameterObject @ModelAttribute Search search,
+                        @RequestParam(required=false) Period period) {
+        return period == null ? catalog.explore(search) : catalog.broadcast(period);
     }
 
     @GetMapping("/movies/{id}")

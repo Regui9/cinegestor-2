@@ -1,310 +1,310 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import "@fontsource/barlow-condensed/latin-700.css";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, Star } from "lucide-react";
-import { cdn, Genre, Movie, Page, useApi } from "./ui";
-import "./gallery.css";
+import { Power, Play, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { cdn, Genre, Movie } from "./ui";
+import { useBroadcast } from "./broadcast";
+import s from "./air.module.css";
 
-const collections = [
-  ["trending", "Trending"],
-  ["popular", "Popular"],
-  ["top_rated", "Top rated"],
-  ["upcoming", "Upcoming"],
-];
-const number = (n: number) => String(n).padStart(2, "0");
+const pad = (n: number) => String(n).padStart(2, "0");
 
-export default function Home() {
-  const router = useRouter();
-  const [shelf, select] = useState("trending");
-  const { data, status } = useApi<Page>("shelves/" + shelf);
-  const genres = useApi<Genre[]>("genres");
-  return (
-    <div className="archive">
-      <div className="collection">
-        <div className="edition">Beyond the frame</div>
-        <div className="switches" role="group" aria-label="Film collection">
-          {collections.map(([key, label]) => (
-            <button
-              key={key}
-              aria-pressed={key === shelf}
-              onClick={() => select(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <label className="genre-menu">
-          Genres <ChevronDown size={15} />
-          <select
-            aria-label="Explore by genre"
-            value=""
-            onChange={(e) => {
-              if (e.target.value)
-                router.push("/explore?genre=" + e.target.value);
-            }}
-          >
-            <option value="" disabled>
-              {genres.error ? "Genres unavailable" : "Explore by genre"}
-            </option>
-            {genres.data?.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {data?.movies.length ? (
-        <Gallery key={shelf} movies={data.movies} genres={genres.data ?? []} />
-      ) : (
-        <div className="archive-state">
-          {status ?? (
-            <p role="status">
-              No films in this collection. Select another collection.
-            </p>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Still({ movie, small = false }: { movie: Movie; small?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  const path = movie.backdrop || movie.poster;
-  return path && !failed ? (
-    <img
-      draggable={false}
-      alt=""
-      src={cdn(
-        path,
-        small
-          ? movie.backdrop
-            ? "w300"
-            : "w185"
-          : movie.backdrop
-            ? "w1280"
-            : "w500",
-      )}
-      onError={() => setFailed(true)}
-    />
-  ) : (
-    <span>Frame unavailable</span>
-  );
-}
-
-function Gallery({ movies, genres }: { movies: Movie[]; genres: Genre[] }) {
-  const [index, setIndex] = useState(0);
-  const stage = useRef<HTMLDivElement>(null);
-  const strip = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; id: number } | null>(null);
-  const blockClick = useRef(false);
-  const count = movies.length;
-  const movie = movies[index];
-
-  function move(delta: number) {
-    stage.current?.classList.toggle("backward", delta < 0);
-    setIndex((i) => (i + delta + count) % count);
-  }
-
+function Player({
+  id,
+  title,
+  close,
+}: {
+  id: string;
+  title: string;
+  close: () => void;
+}) {
+  const modal = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const track = strip.current!;
-    const active = track.children[index] as HTMLElement;
-    if (track.contains(document.activeElement))
-      active.focus({ preventScroll: true });
-    track.scrollLeft =
-      active.offsetLeft - (track.clientWidth - active.offsetWidth) / 2;
-  }, [index]);
-
-  useEffect(() => {
-    if (count < 2) return;
-    const surface = stage.current!;
-    let distance = 0,
-      last = 0,
-      locked = false;
-    function wheel(event: WheelEvent) {
-      if (event.ctrlKey) return;
-      const dx = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
-      if (!dx || (!event.shiftKey && Math.abs(dx) < Math.abs(event.deltaY)))
-        return;
-      event.preventDefault();
-      if (event.timeStamp - last > 140) {
-        distance = 0;
-        locked = false;
-      }
-      last = event.timeStamp;
-      distance += dx * (event.deltaMode === 0 ? 1 : 32);
-      if (!locked && Math.abs(distance) >= 32) {
-        locked = true;
-        move(Math.sign(distance));
-      }
-    }
-    function key(event: KeyboardEvent) {
-      if (
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.target instanceof HTMLSelectElement
-      )
-        return;
-      const delta =
-        event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
-      if (!delta) return;
-      event.preventDefault();
-      move(delta);
-    }
-    surface.addEventListener("wheel", wheel, { passive: false });
-    window.addEventListener("keydown", key);
-    return () => {
-      surface.removeEventListener("wheel", wheel);
-      window.removeEventListener("keydown", key);
-    };
-  }, [count]);
-
-  function resetDrag() {
-    drag.current = null;
-    stage.current?.style.removeProperty("--drag");
-  }
-
+    modal.current?.showModal();
+  }, []);
   return (
-    <div
-      className="projector"
-      role="region"
-      aria-label="Film gallery"
-      aria-roledescription="carousel"
+    <dialog
+      className={s.player}
+      ref={modal}
+      aria-label={title + " trailer"}
+      onClose={close}
     >
-      <div
-        className="stage"
-        ref={stage}
-        onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0 || count < 2) return;
-          blockClick.current = false;
-          drag.current = { x: e.clientX, id: e.pointerId };
-          (e.target as HTMLElement).setPointerCapture(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          if (drag.current?.id !== e.pointerId) return;
-          const d = e.clientX - drag.current.x;
-          if (Math.abs(d) > 6) blockClick.current = true;
-          e.currentTarget.style.setProperty(
-            "--drag",
-            Math.max(-110, Math.min(110, d * 0.45)) + "px",
-          );
-        }}
-        onPointerUp={(e) => {
-          if (drag.current?.id !== e.pointerId) return;
-          const delta = e.clientX - drag.current.x;
-          if (Math.abs(delta) > 34) move(delta > 0 ? -1 : 1);
-          resetDrag();
-        }}
-        onPointerCancel={resetDrag}
-        onClickCapture={(e) => {
-          if (blockClick.current && e.detail) {
-            e.preventDefault();
-            e.stopPropagation();
-            blockClick.current = false;
-          }
-        }}
-        onDragStart={(e) => e.preventDefault()}
-      >
-        {count > 1 &&
-          [-1, 1].map((offset) => {
-            const neighbor = (index + offset + count) % count;
-            return (
-              <button
-                key={offset}
-                className={offset < 0 ? "wing left" : "wing right"}
-                tabIndex={-1}
-                aria-label={"Select " + movies[neighbor].title}
-                onClick={() => move(offset)}
-              >
-                <Still key={movies[neighbor].id} movie={movies[neighbor]} />
-              </button>
-            );
-          })}
-        <Link
-          href={"/movie/" + movie.id}
-          draggable={false}
-          className="exposure"
-          aria-label={"View " + movie.title}
+      <div>
+        <strong>{title}</strong>
+        <button
+          aria-label="Close trailer"
+          onClick={() => modal.current?.close()}
         >
-          <Still key={movie.id} movie={movie} />
-          <i aria-hidden="true" />
-          <i aria-hidden="true" />
-        </Link>
+          <X />
+        </button>
       </div>
+      <iframe
+        title={title + " official trailer"}
+        src={"https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1"}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+      />
+      <a
+        href={"https://www.youtube.com/watch?v=" + id}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Watch on YouTube ↗
+      </a>
+    </dialog>
+  );
+}
 
-      <div className="caption">
-        {[-1, 1].map((dir) => (
-          <button
-            key={dir}
-            className={dir === 1 ? "advance" : "reverse"}
-            disabled={count < 2}
-            onClick={() => move(dir)}
-            aria-label={dir === 1 ? "Next film" : "Previous film"}
-          >
-            <svg
-              viewBox="0 0 72 22"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden="true"
-            >
-              <path d="M0 11H70M60 1L70 11L60 21" />
-            </svg>
-          </button>
-        ))}
-        <div aria-live="polite" aria-atomic="true" className="film">
-          <div key={movie.id}>
-            <h1 className={movie.title.length > 32 ? "long" : undefined}>
-              <Link href={"/movie/" + movie.id}>{movie.title}</Link>
-            </h1>
-            <div className="facts">
-              <span>{movie.date.slice(0, 4) || "TBA"}</span>
-              {genres
-                .filter((g) => movie.genres.includes(g.id))
-                .slice(0, 2)
-                .map((g) => (
-                  <Link href={"/explore?genre=" + g.id} key={g.id}>
-                    {g.name}
-                  </Link>
-                ))}
-              <span>
-                <Star size={12} fill="currentColor" aria-label="Rating" />
-                {movie.rating ? movie.rating.toFixed(1) : "NR"}
-              </span>
+export default function OnAir() {
+  const [on, power] = useState(false);
+  const [channel, tune] = useState(0);
+  const [year, period] = useState(false);
+  const [playing, play] = useState(false);
+  const start = useRef(0);
+  const knob = useRef({ position: 0, moved: false });
+  const scene = useRef<HTMLDivElement>(null);
+  const list = useBroadcast<Movie[]>(year ? "year" : "month");
+  const movies = list.data ?? [];
+  const film = movies[channel];
+  const genres = useBroadcast<Genre[]>("genres");
+  const video = useBroadcast<{ trailer: string | null }>(
+    film ? "movies/" + film.id : "",
+  );
+  const trailer = video.data?.trailer;
+  function change(delta: number) {
+    power(true);
+    if (!movies.length) return;
+    tune((i) => (i + delta + movies.length) % movies.length);
+  }
+  function switchPeriod(value: boolean) {
+    period(value);
+    tune(0);
+    power(true);
+  }
+  useEffect(() => {
+    const el = scene.current!;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    function camera() {
+      const progress = motion.matches
+        ? 0
+        : Math.max(
+            0,
+            Math.min(1, -el.getBoundingClientRect().top / (innerHeight * 0.5)),
+          );
+      el.style.setProperty("--zoom", String(progress));
+    }
+    camera();
+    window.addEventListener("scroll", camera, { passive: true });
+    window.addEventListener("resize", camera);
+    motion.addEventListener("change", camera);
+    return () => {
+      window.removeEventListener("scroll", camera);
+      window.removeEventListener("resize", camera);
+      motion.removeEventListener("change", camera);
+    };
+  }, []);
+  useEffect(() => {
+    function handle(e: KeyboardEvent) {
+      if (playing || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        change(e.key === "ArrowRight" ? 1 : -1);
+      } else if (e.key.toLowerCase() === "p") {
+        power((v) => !v);
+      } else if (e.key.toLowerCase() === "t" && on && trailer) play(true);
+    }
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  });
+  return (
+    <div className={s.travel} ref={scene}>
+      <div className={s.studio} data-on={on}>
+        <div className={s.broadcast}>
+          <h1>
+            <i /> CineGestor <span>On Air</span>
+          </h1>
+          <span className={s.live}>
+            <i />
+            {on ? "On air" : "Standby"}
+          </span>
+        </div>
+        <div className={s.desk} />
+        <div className={s.scene}>
+          <div className={s.set}>
+            <div className={s.side} />
+            <div className={s.top} />
+            <div className={s.case}>
+              <div className={s.rim}>
+                <div
+                  className={s.glass}
+                  onTouchStart={(e) => (start.current = e.touches[0].clientX)}
+                  onTouchEnd={(e) => {
+                    const dx = e.changedTouches[0].clientX - start.current;
+                    if (on && Math.abs(dx) > 45) change(dx < 0 ? 1 : -1);
+                  }}
+                >
+                  {on ? (
+                    <div className={s.signal}>
+                      {film ? (
+                        <div className={s.program} key={film.id}>
+                          {(film.backdrop || film.poster) && (
+                            <img
+                              alt=""
+                              src={cdn((film.backdrop || film.poster)!)}
+                            />
+                          )}
+                          <div className={s.osd}>
+                            CH {pad(channel + 1)}
+                            <small>{year ? "This year" : "This month"}</small>
+                          </div>
+                          <div className={s.copy} aria-live="polite">
+                            <h2>{film.title}</h2>
+                            <div>
+                              {[
+                                film.date.slice(0, 4),
+                                genres.data?.find((g) =>
+                                  film.genres.includes(g.id),
+                                )?.name,
+                                "★ " + film.rating.toFixed(1),
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </div>
+                            {trailer ? (
+                              <button onClick={() => play(true)}>
+                                <Play size={16} fill="currentColor" /> Play
+                                trailer
+                              </button>
+                            ) : video.error ? (
+                              <button onClick={video.retry}>
+                                Retry trailer
+                              </button>
+                            ) : (
+                              <span>
+                                {video.data
+                                  ? "Official trailer unavailable"
+                                  : "Tuning…"}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ) : list.error ? (
+                        <button onClick={list.retry}>
+                          {list.error} · Retry
+                        </button>
+                      ) : (
+                        <span role="status">
+                          {list.data ? "No qualifying films yet" : "Tuning…"}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <button
+                      className={s.wake}
+                      aria-label="Turn on television"
+                      onClick={() => power(true)}
+                    />
+                  )}
+                </div>
+              </div>
+              <div className={s.chin}>
+                <b>CINEGESTOR</b>
+                <span>COLOR MONITOR · CG–21</span>
+              </div>
+              <div className={s.panel}>
+                <div className={s.readout}>
+                  {on && film ? pad(channel + 1) : "--"}
+                </div>
+                <button
+                  className={s.dial}
+                  aria-label="Channel dial"
+                  title="Click or drag to tune"
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    knob.current = {
+                      position: e.clientX - e.clientY,
+                      moved: false,
+                    };
+                  }}
+                  onPointerMove={(e) => {
+                    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                    const position = e.clientX - e.clientY;
+                    const distance = position - knob.current.position;
+                    if (Math.abs(distance) > 26) {
+                      knob.current = { position, moved: true };
+                      change(Math.sign(distance));
+                    }
+                  }}
+                  onClick={(e) => {
+                    if (!e.detail || !knob.current.moved) change(1);
+                  }}
+                >
+                  <i
+                    style={{
+                      transform: "rotate(" + (-128 + channel * 28) + "deg)",
+                    }}
+                  />
+                </button>
+                <span>CHANNEL</span>
+                <div className={s.keys}>
+                  <button
+                    aria-label="Previous channel"
+                    onClick={() => change(-1)}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  <button aria-label="Next channel" onClick={() => change(1)}>
+                    <ChevronRight />
+                  </button>
+                </div>
+                <div className={s.rocker}>
+                  <button
+                    aria-pressed={!year}
+                    onClick={() => switchPeriod(false)}
+                  >
+                    Month
+                  </button>
+                  <button
+                    aria-pressed={year}
+                    onClick={() => switchPeriod(true)}
+                  >
+                    Year
+                  </button>
+                </div>
+                <div className={s.speaker} />
+                <div className={s.power}>
+                  <span>
+                    <i />
+                    POWER
+                  </span>
+                  <button
+                    aria-label="Power"
+                    aria-pressed={on}
+                    onClick={() => power(!on)}
+                  >
+                    <Power />
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="transport">
-        <div className="counter">
-          <b>{number(index + 1)}</b> / {number(count)}
+        <div className={s.guide}>
+          <span>
+            <kbd>P</kbd> Power
+          </span>
+          <span>
+            <kbd>←</kbd>
+            <kbd>→</kbd> Channel
+          </span>
+          <span>
+            <kbd>T</kbd> Trailer
+          </span>
+          <span>↓ Scroll to zoom</span>
         </div>
-        <div
-          className="strip"
-          ref={strip}
-          role="group"
-          aria-label="Select a frame"
-        >
-          {movies.map((m, i) => (
-            <button
-              key={m.id}
-              aria-label={number(i + 1) + " " + m.title}
-              tabIndex={i === index ? 0 : -1}
-              aria-current={i === index ? "true" : undefined}
-              onClick={() => move(i - index)}
-            >
-              <Still movie={m} small />
-            </button>
-          ))}
-        </div>
-        <Link className="open-film" href={"/movie/" + movie.id}>
-          View film <ArrowUpRight size={17} />
-        </Link>
+        {playing && trailer && (
+          <Player id={trailer} title={film.title} close={() => play(false)} />
+        )}
       </div>
     </div>
   );

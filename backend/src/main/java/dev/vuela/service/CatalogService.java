@@ -20,6 +20,21 @@ public class CatalogService {
     public List<Genre> genres() { return tmdb.genres(); }
     public Details details(int id) { return tmdb.details(id); }
 
+    public Page broadcast(Period period) {
+        LocalDate today = LocalDate.now();
+        LocalDate start = period == Period.month ? today.withDayOfMonth(1) : today.withDayOfYear(1);
+        var ranked = tmdb.page("/discover/movie", Map.of(
+                "primary_release_date.gte", start,
+                "primary_release_date.lte", today,
+                "include_adult", false,
+                "vote_count.gte", 100,
+                "sort_by", "vote_average.desc"));
+        var channels = ranked.movies().stream()
+                .sorted(Comparator.comparingDouble(Movie::rating).reversed())
+                .limit(10).toList();
+        return new Page(channels, 1, 1);
+    }
+
     public Page shelf(Shelf shelf, int page) {
         String path = shelf == Shelf.trending ? "/trending/movie/week" : "/movie/" + shelf;
         return tmdb.page(path, Map.of("page",page));

@@ -1,5 +1,8 @@
 # Decisiones técnicas
 
+- On Air usa perspectiva CSS y controles HTML para conservar el acceso por teclado sin depender de WebGL. El reproductor de YouTube se monta en un diálogo únicamente tras la acción del usuario.
+- Spring consulta TMDB Discover desde el primer día del mes o año hasta hoy, con al menos 100 votos, orden descendente por nota y límite de 10. Se mantiene la clasificación aunque falte un tráiler. El cliente reutiliza respuestas durante diez minutos. Si una instancia anterior ignora el período, se filtran sus páginas anuales ya ordenadas hasta completar diez canales o agotarlas.
+
 - Beyond the Frame usa React y CSS para controlar una única galería con las colecciones existentes de Spring. Las vistas laterales y la tira usan imágenes de TMDB. Se mantiene un acento naranja estable para identificar controles, foco y selección en películas de distintos colores. La interfaz no requiere un motor de animación ni nuevas dependencias.
 - Base revisada en [6d11da7](https://github.com/Grupo-progra-2/tpFinal/tree/6d11da7). Del modelo Pelicula se conservan ID, título, género y minutos. Los géneros ahora son múltiples y el ID pertenece a TMDB. La división entre presentación, GestorCine y DAO inspira controller, service e integration. Las validaciones y errores de dominio se adaptan a Bean Validation y ProblemDetail. No se copiaron clases JavaFX ni consultas JDBC de reservas, salas o funciones.
 - Un proceso Spring Boot y un frontend Next.js. Sin catálogo local ni capas vacías de persistencia o seguridad. Las imágenes usan el CDN público, la API autenticada solo se consulta desde Java.

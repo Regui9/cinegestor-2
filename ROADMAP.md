@@ -1,5 +1,12 @@
 # Roadmap
 
+## On Air · Rama creative/on-air
+- [x] Preservar la interfaz anterior y el laboratorio en Git. Reemplazar la entrada principal por un CRT con controles físicos y cámara CSS.
+- [x] Seleccionar hasta diez estrenos por mes o año. Probar el encendido, la sintonización, el cambio de período y el reproductor oficial.
+- [ ] Verificar la consulta directa de períodos contra TMDB tras reiniciar Spring con la nueva versión.
+
+Las etapas siguientes corresponden al concepto anterior y quedan pausadas.
+
 ## Beyond the Frame · Rediseño de frontend
 - [x] Iteración 1. Sistema visual global, navegación y Home con película central, vistas laterales, tira de fotogramas y cuatro colecciones reales. Navegación por teclado, arrastre, gesto táctil, desplazamiento horizontal y controles visibles. Respeta la preferencia de movimiento reducido.
 - [ ] Explore · The Film Archive. Conservar filtros, búsqueda y paginación. Incorporar resultados numerados, modos Gallery e Index y vista previa de póster al pasar el cursor o enfocar.

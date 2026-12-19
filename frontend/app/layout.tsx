@@ -4,8 +4,8 @@ import "./navigation.css";
 import { Header } from "./ui";
 
 export const metadata = {
-  title: "CineGestor — Beyond the Frame",
-  description: "Explore cinema and find a film for your mood.",
+  title: "CineGestor — On Air",
+  description: "Tune into the month's and year's top-rated films and watch official trailers.",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

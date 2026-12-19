@@ -22,6 +22,29 @@ class CineTests {
 
     @Test void missingTokenIsExplicit() throws Exception {
         api.perform(get("/api/movies")).andExpect(status().isServiceUnavailable());
+        api.perform(get("/api/movies?period=month")).andExpect(status().isServiceUnavailable());
+        api.perform(get("/api/movies?period=week")).andExpect(status().isBadRequest());
+    }
+
+    @Test void programmingUsesCurrentDatesAndTenHighestRatings() {
+        var provider = mock(Tmdb.class);
+        var today = java.time.LocalDate.now();
+        var films = java.util.stream.IntStream.rangeClosed(1,12)
+                .mapToObj(i -> new Movie(i,"Test","","",i/2.0,null,null,List.of())).toList();
+        when(provider.page(anyString(),anyMap())).thenReturn(new Page(films,1,2));
+        var service = new CatalogService(provider,new Ranker());
+        for (var period : Period.values()) {
+            var result = service.broadcast(period);
+            assertEquals(10, result.movies().size());
+            assertEquals(12, result.movies().getFirst().id());
+            assertEquals(3, result.movies().getLast().id());
+            var start = period == Period.month ? today.withDayOfMonth(1) : today.withDayOfYear(1);
+            verify(provider,atLeastOnce()).page(eq("/discover/movie"),argThat(params ->
+                    start.equals(params.get("primary_release_date.gte")) &&
+                    today.equals(params.get("primary_release_date.lte")) &&
+                    Integer.valueOf(100).equals(params.get("vote_count.gte")) &&
+                    "vote_average.desc".equals(params.get("sort_by"))));
+        }
     }
 
     @Test void invalidParametersNeverReachCatalog() throws Exception {

@@ -13,6 +13,7 @@ public final class Catalog {
     public record Details(Movie movie, int minutes, List<String> cast, String trailer, List<Movie> similar) {}
 
     public enum Shelf { popular, trending, top_rated, upcoming }
+    public enum Period { month, year }
     public enum Sort { popularity, rating, newest }
     public record Search(@Size(max=100) String q, @Positive Integer genre,
                          @Min(1870) @Max(2100) Integer year, @Min(0) @Max(10) Integer rating,

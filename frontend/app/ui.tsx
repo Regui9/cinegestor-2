@@ -20,6 +20,7 @@ export const cdn = (path: string, size = "w1280") =>
   "https://image.tmdb.org/t/p/" + size + path;
 export function Header() {
   const path = usePathname();
+  if (path === "/") return null;
   return (
     <header>
       <Link href="/" className="brand" aria-label="CineGestor home">
