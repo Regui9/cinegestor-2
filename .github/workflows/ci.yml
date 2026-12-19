@@ -22,19 +22,15 @@ jobs:
         run: docker compose build
       - name: Check the public entry point and the private Spring connection
         run: |
-          docker compose up -d --no-build
+          docker compose up --no-build --wait --wait-timeout 120
           base=http://localhost:3000
-          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 --max-time 10 "$base/" -o /tmp/home.html
+          test "$(curl -fsS --max-time 5 "$base/health")" = UP
+          curl -fsS --max-time 10 "$base/" -o /tmp/home.html
           grep -q 'ZAPP REEL' /tmp/home.html
           curl -fsS "$base/icon.svg" -o /dev/null
           # The CI environment has no TMDB credentials. Spring must reject
           # invalid input and return a clean unavailable response for the catalog.
-          for i in {1..30}; do
-            status=$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/movies?period=invalid")
-            if [ "$status" = 400 ]; then break; fi
-            sleep 1
-          done
-          test "$status" = 400
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/movies?period=invalid")" = 400
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/movies?period=month")" = 503
       - if: failure()
         run: docker compose logs --tail 60

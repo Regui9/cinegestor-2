@@ -14,4 +14,6 @@ COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
+HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=3 \
+    CMD ["node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/health').then(r => r.text()).then(body => process.exit(body === 'UP' ? 0 : 1)).catch(() => process.exit(1))"]
 CMD ["node", "server.js"]
