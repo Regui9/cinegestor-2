@@ -23,7 +23,7 @@ export function Header() {
   if (path === "/") return null;
   return (
     <header>
-      <Link href="/" className="brand" aria-label="CineGestor home">
+      <Link href="/" className="brand" aria-label="ZAPP REEL home">
         <svg
           viewBox="0 0 42 32"
           width="39"
@@ -33,7 +33,7 @@ export function Header() {
         >
           <path d="M10 1H18L8 31H0ZM22 1H30L20 31H12ZM34 1H42L32 31H24Z" />
         </svg>
-        CineGestor
+        ZAPP REEL
       </Link>
       <nav aria-label="Main">
         {[

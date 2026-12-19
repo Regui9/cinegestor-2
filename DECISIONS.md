@@ -1,6 +1,6 @@
 # Decisiones técnicas
 
-- On Air usa perspectiva CSS y controles HTML para conservar el acceso por teclado sin depender de WebGL. El reproductor de YouTube se monta en un diálogo únicamente tras la acción del usuario.
+- ZAPP REEL usa perspectiva CSS y controles HTML para conservar el acceso por teclado sin depender de WebGL. El recorrido usa CSS sticky y una línea de tiempo de GSAP sincronizada con el desplazamiento nativo. El reproductor de YouTube se monta en un diálogo únicamente tras la acción del usuario.
 - Spring consulta TMDB Discover desde el primer día del mes o año hasta hoy, con al menos 100 votos, orden descendente por nota y límite de 10. Se mantiene la clasificación aunque falte un tráiler. El cliente reutiliza respuestas durante diez minutos. Si una instancia anterior ignora el período, se filtran sus páginas anuales ya ordenadas hasta completar diez canales o agotarlas.
 
 - Beyond the Frame usa React y CSS para controlar una única galería con las colecciones existentes de Spring. Las vistas laterales y la tira usan imágenes de TMDB. Se mantiene un acento naranja estable para identificar controles, foco y selección en películas de distintos colores. La interfaz no requiere un motor de animación ni nuevas dependencias.

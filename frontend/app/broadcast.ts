@@ -37,19 +37,23 @@ async function lineup(period: string): Promise<Movie[]> {
   const from = period === "year" ? today.slice(0, 4) : today.slice(0, 7);
   const query = "movies?sort=rating&year=" + now.getFullYear();
   let result = await read<Page>(query + "&period=" + period);
-  const films: Movie[] = [];
+  const films = new Map<number, Movie>();
   // Updated Spring returns one ranked page. Older instances ignore period and
   // return the year's rating-ordered pages, with the same 100-vote threshold.
   for (let page = 1; ; page++) {
-    films.push(
-      ...result.movies.filter(
-        (m) => m.date.startsWith(from) && m.date <= today,
-      ),
-    );
-    if (films.length >= 10 || page >= result.pages) break;
+    for (const movie of result.movies) {
+      if (
+        movie.date.startsWith(from + "-") &&
+        movie.date <= today &&
+        !films.has(movie.id)
+      ) {
+        films.set(movie.id, movie);
+      }
+    }
+    if (films.size >= 10 || page >= result.pages) break;
     result = await read<Page>(query + "&page=" + (page + 1));
   }
-  return films.sort((a, b) => b.rating - a.rating).slice(0, 10);
+  return [...films.values()].sort((a, b) => b.rating - a.rating).slice(0, 10);
 }
 
 export function useBroadcast<T>(key: string) {

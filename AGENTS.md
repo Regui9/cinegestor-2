@@ -1,5 +1,7 @@
-# CineGestor 2.0 · VUELA
+# ZAPP REEL · VUELA
 
+- La experiencia principal es el CRT de ZAPP REEL en creative/on-air. Conservá la composición, la navegación física, el movimiento reducido y la reproducción explícita de tráileres. El catálogo anterior y el laboratorio no forman parte de la navegación principal.
+- Verificá el recorrido con scroll reversible, teclado, gestos, control de período y apertura y cierre del reproductor. Evitá duplicados por ID de TMDB.
 - Respondé en español. Mantené toda la interfaz en inglés y explicá brevemente los cambios para quien aprende Spring.
 - Revisá ROADMAP.md y los archivos relevantes. Trabajá incrementalmente, evitá relecturas, dependencias y reescrituras innecesarias.
 - Respetá los créditos del proyecto UTN. Este repositorio es independiente. No modifiques el grupal ni hagas push sin autorización.

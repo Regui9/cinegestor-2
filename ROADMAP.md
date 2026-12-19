@@ -1,6 +1,13 @@
-# Roadmap
+# ZAPP REEL · Roadmap
 
-## On Air · Rama creative/on-air
+## Experiencia CRT · creative/on-air
+- [x] Identidad tipográfica, favicon, metadatos y créditos. El estado anterior se recupera desde 1cd8489.
+- [x] Cámara reversible con GSAP ScrollTrigger, selección directa de canales y controles adaptados a móvil. Con movimiento reducido se conserva el televisor sin recorrido.
+- [x] Eliminar duplicados por ID, validar la clasificación y verificar el reproductor en Chrome. Se probaron teclado, controles táctiles emulados, cierre, scroll y reintento. Para el estado vacío se usó una respuesta de prueba sin películas.
+- [ ] Verificar en dispositivos físicos y otros navegadores. La prueba de reproducción cubre una muestra de los tráileres.
+
+
+## Prototipo anterior · On Air
 - [x] Preservar la interfaz anterior y el laboratorio en Git. Reemplazar la entrada principal por un CRT con controles físicos y cámara CSS.
 - [x] Seleccionar hasta diez estrenos por mes o año. Probar el encendido, la sintonización, el cambio de período y el reproductor oficial.
 - [ ] Verificar la consulta directa de períodos contra TMDB tras reiniciar Spring con la nueva versión.

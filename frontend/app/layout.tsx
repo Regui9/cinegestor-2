@@ -4,8 +4,10 @@ import "./navigation.css";
 import { Header } from "./ui";
 
 export const metadata = {
-  title: "CineGestor — On Air",
-  description: "Tune into the month's and year's top-rated films and watch official trailers.",
+  title: "ZAPP REEL — Tune in. Discover cinema.",
+  applicationName: "ZAPP REEL",
+  description:
+    "Tune an analog television to the top-rated films of the month and year. Discover cinema through official trailers.",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -16,7 +18,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <main>{children}</main>
         <footer>
           <div>
-            <b>Credits</b> · CineGestor by VUELA · Based on the{" "}
+            <b>Credits</b> · ZAPP REEL by VUELA · Based on the{" "}
             <a href="https://github.com/Grupo-progra-2/tpFinal">UTN project</a>{" "}
             by Regui9, Micaela612, Magurno-prog and lauti1138.
           </div>

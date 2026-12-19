@@ -1,4 +1,6 @@
-# CineGestor 2.0 — On Air
+# ZAPP REEL
+
+*Tune in. Discover cinema.*
 
 An interactive CRT television for discovering films through official trailers. The Next.js scene uses CSS perspective, original textures and HTML controls. A Java 21 backend selects up to ten releases per period from TMDB.
 
@@ -7,7 +9,11 @@ An interactive CRT television for discovering films through official trailers. T
 - **Power** turns the television on or off. Click the screen to turn it on, or press P.
 - **Tune** with the channel buttons, left and right arrow keys, a swipe across the glass or a drag on the dial.
 - **Month / Year** selects films released from the start of the current calendar month or year through today (Spring server date). TMDB Discover ranks by descending average score with at least 100 votes. A period may have fewer than ten qualifying titles.
-- **Play trailer** or press T to open the official YouTube player when a trailer is available. Escape closes it. Scrolling changes the camera angle unless reduced motion is enabled.
+- **Play trailer** or press T to open the official YouTube player when a trailer is available. Escape closes it. Page scrolling pauses during playback.
+
+- **Scroll** to move from the physical controls into the picture and select a numbered channel. GSAP ScrollTrigger synchronizes the camera with native scrolling. Scroll back to return to the set. Reduced motion keeps the physical controls in view.
+
+The lineup contains up to ten unique TMDB IDs. Films keep their rank if no official YouTube trailer is available. Responses are reused for ten minutes. An older Spring server that ignores the period parameter requires the client to filter rating-ordered yearly pages by date.
 
 ### Earlier experiments retained outside the main navigation
 - **Explore** supports title search, genre, year, minimum rating, runtime, sorting and pagination.
@@ -35,7 +41,7 @@ Install Git, JDK 21 and Node.js 24 with npm. Maven Wrapper is included. The exam
 1. Clone the repository.
 
 ```powershell
-git clone https://github.com/Regui9/cinegestor-2.git
+git clone --branch creative/on-air https://github.com/Regui9/cinegestor-2.git
 Set-Location cinegestor-2
 ```
 
@@ -55,14 +61,14 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [CineGestor](http://localhost:3000) or explore the API in [Swagger UI](http://localhost:8080/swagger-ui/index.html). Without a token, catalog requests return HTTP 503. Restart Spring after changing the token. Stop each server with Ctrl+C and clear the backend session variable with `Remove-Item Env:TMDB_TOKEN`.
+Open [ZAPP REEL](http://localhost:3000) or explore the API in [Swagger UI](http://localhost:8080/swagger-ui/index.html). Without a token, catalog requests return HTTP 503. Restart Spring after changing the token. Stop each server with Ctrl+C and clear the backend session variable with `Remove-Item Env:TMDB_TOKEN`.
 
 ## API
 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/genres` | List genre names and IDs |
-| GET | `/api/movies?period=month` | On Air lineup. Use `period=year` for the annual selection. The period takes precedence over catalog filters. |
+| GET | `/api/movies?period=month` | ZAPP REEL lineup. Use `period=year` for the annual selection. The period takes precedence over catalog filters. |
 | GET | `/api/shelves/{shelf}` | Browse trending, popular, top_rated or upcoming titles |
 | GET | `/api/movies?genre=28&minutes=120&rating=7&page=1` | Discover movies or add `q` to search by title |
 | GET | `/api/movies/{id}` | Retrieve movie details |

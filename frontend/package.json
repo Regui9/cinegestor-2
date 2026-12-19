@@ -1,5 +1,5 @@
 {
-  "name": "cinegestor",
+  "name": "zapp-reel",
   "private": true,
   "scripts": {
     "dev": "next dev",

@@ -29,8 +29,10 @@ public class CatalogService {
                 "include_adult", false,
                 "vote_count.gte", 100,
                 "sort_by", "vote_average.desc"));
+        var seen = new HashSet<Integer>();
         var channels = ranked.movies().stream()
                 .sorted(Comparator.comparingDouble(Movie::rating).reversed())
+                .filter(movie -> seen.add(movie.id()))
                 .limit(10).toList();
         return new Page(channels, 1, 1);
     }

@@ -31,7 +31,9 @@ class CineTests {
         var today = java.time.LocalDate.now();
         var films = java.util.stream.IntStream.rangeClosed(1,12)
                 .mapToObj(i -> new Movie(i,"Test","","",i/2.0,null,null,List.of())).toList();
-        when(provider.page(anyString(),anyMap())).thenReturn(new Page(films,1,2));
+        var withDuplicate = new java.util.ArrayList<>(films);
+        withDuplicate.add(films.getLast());
+        when(provider.page(anyString(),anyMap())).thenReturn(new Page(withDuplicate,1,2));
         var service = new CatalogService(provider,new Ranker());
         for (var period : Period.values()) {
             var result = service.broadcast(period);

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Power, Play, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cdn, Genre, Movie } from "./ui";
 import { useBroadcast } from "./broadcast";
+import { mountCamera } from "./camera";
 import s from "./air.module.css";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -20,7 +21,13 @@ function Player({
 }) {
   const modal = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
     modal.current?.showModal();
+    return () => {
+      root.style.overflow = previous;
+    };
   }, []);
   return (
     <dialog
@@ -55,12 +62,13 @@ function Player({
   );
 }
 
-export default function OnAir() {
+export default function ZappReel() {
+  const [remote, setRemote] = useState(false);
   const [on, power] = useState(false);
   const [channel, tune] = useState(0);
   const [year, period] = useState(false);
   const [playing, play] = useState(false);
-  const start = useRef(0);
+  const start = useRef({ x: 0, y: 0 });
   const knob = useRef({ position: 0, moved: false });
   const scene = useRef<HTMLDivElement>(null);
   const list = useBroadcast<Movie[]>(year ? "year" : "month");
@@ -71,6 +79,10 @@ export default function OnAir() {
     film ? "movies/" + film.id : "",
   );
   const trailer = video.data?.trailer;
+  function togglePower() {
+    if (on && scene.current) scene.current.dataset.used = "true";
+    power(!on);
+  }
   function change(delta: number) {
     power(true);
     if (!movies.length) return;
@@ -81,28 +93,7 @@ export default function OnAir() {
     tune(0);
     power(true);
   }
-  useEffect(() => {
-    const el = scene.current!;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    function camera() {
-      const progress = motion.matches
-        ? 0
-        : Math.max(
-            0,
-            Math.min(1, -el.getBoundingClientRect().top / (innerHeight * 0.5)),
-          );
-      el.style.setProperty("--zoom", String(progress));
-    }
-    camera();
-    window.addEventListener("scroll", camera, { passive: true });
-    window.addEventListener("resize", camera);
-    motion.addEventListener("change", camera);
-    return () => {
-      window.removeEventListener("scroll", camera);
-      window.removeEventListener("resize", camera);
-      motion.removeEventListener("change", camera);
-    };
-  }, []);
+  useEffect(() => mountCamera(scene.current!, setRemote), []);
   useEffect(() => {
     function handle(e: KeyboardEvent) {
       if (playing || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
@@ -110,7 +101,7 @@ export default function OnAir() {
         e.preventDefault();
         change(e.key === "ArrowRight" ? 1 : -1);
       } else if (e.key.toLowerCase() === "p") {
-        power((v) => !v);
+        togglePower();
       } else if (e.key.toLowerCase() === "t" && on && trailer) play(true);
     }
     window.addEventListener("keydown", handle);
@@ -118,10 +109,10 @@ export default function OnAir() {
   });
   return (
     <div className={s.travel} ref={scene}>
-      <div className={s.studio} data-on={on}>
+      <div className={s.studio} data-on={on} data-remote={remote}>
         <div className={s.broadcast}>
           <h1>
-            <i /> CineGestor <span>On Air</span>
+            ZAPP <span>REEL</span>
           </h1>
           <span className={s.live}>
             <i />
@@ -137,10 +128,17 @@ export default function OnAir() {
               <div className={s.rim}>
                 <div
                   className={s.glass}
-                  onTouchStart={(e) => (start.current = e.touches[0].clientX)}
+                  onTouchStart={(e) =>
+                    (start.current = {
+                      x: e.touches[0].clientX,
+                      y: e.touches[0].clientY,
+                    })
+                  }
                   onTouchEnd={(e) => {
-                    const dx = e.changedTouches[0].clientX - start.current;
-                    if (on && Math.abs(dx) > 45) change(dx < 0 ? 1 : -1);
+                    const dx = e.changedTouches[0].clientX - start.current.x;
+                    const dy = e.changedTouches[0].clientY - start.current.y;
+                    if (on && Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5))
+                      change(dx < 0 ? 1 : -1);
                   }}
                 >
                   {on ? (
@@ -154,7 +152,7 @@ export default function OnAir() {
                             />
                           )}
                           <div className={s.osd}>
-                            CH {pad(channel + 1)}
+                            CH.{pad(channel + 1)}
                             <small>{year ? "This year" : "This month"}</small>
                           </div>
                           <div className={s.copy} aria-live="polite">
@@ -203,13 +201,15 @@ export default function OnAir() {
                       className={s.wake}
                       aria-label="Turn on television"
                       onClick={() => power(true)}
-                    />
+                    >
+                      {remote && <span>Press to power on</span>}
+                    </button>
                   )}
                 </div>
               </div>
               <div className={s.chin}>
-                <b>CINEGESTOR</b>
-                <span>COLOR MONITOR · CG–21</span>
+                <b>ZAPP REEL</b>
+                <span>COLOR MONITOR · ZR–21</span>
               </div>
               <div className={s.panel}>
                 <div className={s.readout}>
@@ -280,7 +280,7 @@ export default function OnAir() {
                   <button
                     aria-label="Power"
                     aria-pressed={on}
-                    onClick={() => power(!on)}
+                    onClick={togglePower}
                   >
                     <Power />
                   </button>
@@ -300,7 +300,42 @@ export default function OnAir() {
           <span>
             <kbd>T</kbd> Trailer
           </span>
-          <span>↓ Scroll to zoom</span>
+          <span>↓ Scroll to tune</span>
+        </div>
+        <div className={s.remote} inert={!remote}>
+          <div className={s.strip} role="group" aria-label="Channel lineup">
+            {movies.map((m, i) => (
+              <button
+                key={m.id}
+                title={m.title}
+                aria-label={"CH." + pad(i + 1) + " " + m.title}
+                aria-current={on && i === channel ? "true" : undefined}
+                onClick={() => {
+                  power(true);
+                  tune(i);
+                }}
+              >
+                {pad(i + 1)}
+              </button>
+            ))}
+          </div>
+          <div className={s.controls}>
+            <button aria-label="Power" aria-pressed={on} onClick={togglePower}>
+              <Power size={18} />
+            </button>
+            <button aria-pressed={!year} onClick={() => switchPeriod(false)}>
+              Month
+            </button>
+            <button aria-pressed={year} onClick={() => switchPeriod(true)}>
+              Year
+            </button>
+            <button aria-label="Previous channel" onClick={() => change(-1)}>
+              <ChevronLeft />
+            </button>
+            <button aria-label="Next channel" onClick={() => change(1)}>
+              <ChevronRight />
+            </button>
+          </div>
         </div>
         {playing && trailer && (
           <Player id={trailer} title={film.title} close={() => play(false)} />
