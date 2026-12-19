@@ -1,37 +1,30 @@
 # ZAPP REEL · Roadmap
 
-## Experiencia CRT · creative/on-air
-- [x] Identidad tipográfica, favicon, metadatos y créditos. El estado anterior se recupera desde 1cd8489.
-- [x] Cámara reversible con GSAP ScrollTrigger, selección directa de canales y controles adaptados a móvil. Con movimiento reducido se conserva el televisor sin recorrido.
-- [x] Eliminar duplicados por ID, validar la clasificación y verificar el reproductor en Chrome. Se probaron teclado, controles táctiles emulados, cierre, scroll y reintento. Para el estado vacío se usó una respuesta de prueba sin películas.
-- [ ] Verificar en dispositivos físicos y otros navegadores. La prueba de reproducción cubre una muestra de los tráileres.
+La rama de desarrollo es `creative/on-air`. El diseño anterior se conserva en `1cd8489` y la versión del CRT previa a la preparación para despliegue en `55b1ecc`.
 
+## Implementado
 
-## Prototipo anterior · On Air
-- [x] Preservar la interfaz anterior y el laboratorio en Git. Reemplazar la entrada principal por un CRT con controles físicos y cámara CSS.
-- [x] Seleccionar hasta diez estrenos por mes o año. Probar el encendido, la sintonización, el cambio de período y el reproductor oficial.
-- [ ] Verificar la consulta directa de períodos contra TMDB tras reiniciar Spring con la nueva versión.
+- [x] Televisor CRT, encendido, controles físicos, gesto táctil, teclado y recorrido reversible con GSAP. El modo de movimiento reducido mantiene los controles disponibles.
+- [x] Hasta diez estrenos por mes o año, con al menos 100 votos y sin IDs repetidos. Las ventanas de fechas se calculan en Spring.
+- [x] Reproductor oficial, selección de alternativas, enlace a YouTube, mensajes de restricciones de reproducción y cierre sin perder el canal.
+- [x] Spring Cache con Caffeine, validación, timeouts, errores de API, OpenAPI y Swagger UI.
+- [x] URL de Spring configurable en ejecución, imágenes de Docker, Compose, controles de salud, GitHub Actions y [guía de publicación](docs/DEPLOYMENT.md).
 
-Las etapas siguientes corresponden al concepto anterior y quedan pausadas.
+## Verificación de la versión local
 
-## Beyond the Frame · Rediseño de frontend
-- [x] Iteración 1. Sistema visual global, navegación y Home con película central, vistas laterales, tira de fotogramas y cuatro colecciones reales. Navegación por teclado, arrastre, gesto táctil, desplazamiento horizontal y controles visibles. Respeta la preferencia de movimiento reducido.
-- [ ] Explore · The Film Archive. Conservar filtros, búsqueda y paginación. Incorporar resultados numerados, modos Gallery e Index y vista previa de póster al pasar el cursor o enfocar.
-- [ ] Movie Details · The Frame. Componer póster, fotograma, datos, sinopsis, reparto y similares. Integrar un control de tráiler con transición de proyección y reproductor oficial de YouTube.
-- [ ] What should I watch? Convertir el formulario en cuatro pasos de ánimo, géneros, tiempo y resultados. Conservar la nota mínima y las preferencias. Mostrar el puntaje del recomendador como una medida de compatibilidad, sin interpretarlo como probabilidad.
+- [x] Maven verify con 21 pruebas. Incluyen límites de fecha, año bisiesto, orden, duplicados, ausencia de resultados, caché, errores, selección de tráileres y salud sin credenciales.
+- [x] Compilación de producción de Next.js y ejecución standalone con Chrome. Se probaron encendido, apagado, ambas programaciones, cambios de canal, navegación táctil emulada y por teclado, movimiento reducido y scroll hasta la lista numerada y de regreso.
+- [x] Cuatro tráileres reales en escritorio y uno en móvil emulado. Se observó el avance del video, pausa, reanudación, retirada del iframe al cerrar y conservación de canal y scroll. No se midió la salida de audio por separado.
+- [x] Prueba aislada del cambio de alternativa y de eventos 100, 101, 150, 153 y bloqueo de autoplay. El servidor local con acceso a TMDB aún devuelve un único ID.
+- [x] Comprobación de errores y respuesta vacía en el navegador. Axe no detectó infracciones en las comprobaciones automáticas de tres estados del CRT. No equivale a una auditoría manual completa.
+- [x] [GitHub Actions](https://github.com/Regui9/cinegestor-2/actions/runs/50544789910) construyó ambas imágenes, esperó los controles de salud y verificó la conexión de Next.js con Spring sin credenciales.
 
-## Etapa 1 · MVP
-- [x] Analizar CineGestor UTN y crear repositorio independiente con créditos.
-- [x] Configurar Java 21, Spring Boot, Maven Wrapper, REST, validación, manejo de errores y Swagger.
-- [x] Implementar cliente TMDB, Home, Explore, ficha, reproductor de YouTube y recomendación ponderada.
-- [x] Ejecutar pruebas Java y build de producción Next.js. Comprobar en Chrome ambas resoluciones y la conexión con Spring sin credenciales.
-- [ ] Con TMDB_TOKEN válido, verificar datos, imágenes de resultados, paginación, filtros, video oficial reproducible y recomendaciones de punta a punta.
+## Antes de compartir el sitio
 
-## Etapa 2 · Pendiente
-- [ ] MySQL, JPA, Hibernate, usuarios y referencias locales a películas.
-- [ ] Spring Security, registro, inicio de sesión, roles y permisos.
-- [ ] Favoritos, watchlist, vistas, preferencias, administración de usuarios, estadísticas y contenido local.
+- [ ] Elegir alojamiento, configurar el secreto de TMDB en Spring y el origen del backend en Next.js. Publicar con HTTPS y verificar los dos endpoints de salud.
+- [ ] Probar las consultas directas de período y un título con varios tráileres oficiales con el nuevo Spring conectado a TMDB. Las pruebas locales con datos reales conservaron el proceso anterior y la ruta de compatibilidad.
+- [ ] Verificar en el dominio público el origen, la referencia HTTP, los controles de reproducción, el audio al cerrar y el enlace externo. Completar la prueba en un teléfono físico y en navegadores adicionales.
 
-## Etapa 3 · Pendiente
-- [ ] Ampliar pruebas, optimizar consultas y revisar accesibilidad y responsive.
-- [ ] Docker, Compose, documentación de producción y preparación para despliegue.
+## Alcance
+
+ZAPP REEL es público y sin registro. Las antiguas propuestas de cuentas, persistencia, administración y expansión del catálogo quedan descartadas. Se mantienen los créditos del proyecto universitario original y la atribución de TMDB.

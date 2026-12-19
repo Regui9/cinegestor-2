@@ -1,5 +1,15 @@
 # Decisiones técnicas
 
+## Publicación de ZAPP REEL
+
+- Arquitectura pública sin cuentas ni base de datos. Las únicas dependencias de ejecución propias son Next.js y Spring Boot. El navegador consulta rutas del mismo origen. El servidor de Next.js resuelve `BACKEND_URL` al recibir cada petición y solo reenvía las rutas de la API habilitadas.
+- Spring Cache y Caffeine mantienen tres cachés locales con 256 entradas cada una y vencimiento a los diez minutos. Las claves de páginas incluyen una copia de los parámetros, incluidas las fechas. Una carga simultánea por clave evita solicitudes repetidas. Un error no reemplaza una respuesta válida por una lista vacía.
+- El reproductor se monta después de una acción explícita. La API de YouTube recibe el origen real de la página y la política de referencia conserva el origen al cruzar dominios. Se manejan los avisos de autoplay y los errores 100, 101, 150 y 153. El usuario decide si prueba otra alternativa oficial de TMDB o abre el enlace externo. No se intenta sortear un bloqueo.
+- El campo `trailer` conserva el contrato inicial. `trailers` contiene los identificadores únicos de tráilers oficiales de YouTube en el orden de TMDB. Se mantiene la película en el ranking aunque no exista un tráiler reproducible.
+- Los contenedores se ejecutan sin privilegios de administrador. Los dos exponen `/health` sin depender de TMDB para que una caída externa no provoque reinicios. Compose inicia el frontend cuando Spring está sano. GitHub Actions construye y verifica ambos servicios sin credenciales. El despliegue se realiza por separado.
+
+## Evolución de la interfaz
+
 - ZAPP REEL usa perspectiva CSS y controles HTML para conservar el acceso por teclado sin depender de WebGL. El recorrido usa CSS sticky y una línea de tiempo de GSAP sincronizada con el desplazamiento nativo. El reproductor de YouTube se monta en un diálogo únicamente tras la acción del usuario.
 - Spring consulta TMDB Discover desde el primer día del mes o año hasta hoy, con al menos 100 votos, orden descendente por nota y límite de 10. Se mantiene la clasificación aunque falte un tráiler. El cliente reutiliza respuestas durante diez minutos. Si una instancia anterior ignora el período, se filtran sus páginas anuales ya ordenadas hasta completar diez canales o agotarlas.
 

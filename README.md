@@ -2,7 +2,11 @@
 
 *Tune in. Discover cinema.*
 
-An interactive CRT television for discovering films through official trailers. The Next.js scene uses CSS perspective, original textures and HTML controls. A Java 21 backend selects up to ten releases per period from TMDB.
+ZAPP REEL turns a vintage television into a film guide. Each channel features a highly rated release from this month or this year. Tune the dial, explore the screen and play official trailers without an account. The application does not store or stream full films.
+
+![ZAPP REEL on desktop, tuned to a film in the annual lineup](docs/images/desktop.jpg)
+
+[Mobile screenshot](docs/images/mobile.jpg) · [Deployment guide](docs/DEPLOYMENT.md) · [CI runs](https://github.com/Regui9/cinegestor-2/actions)
 
 ## Features
 
@@ -10,10 +14,9 @@ An interactive CRT television for discovering films through official trailers. T
 - **Tune** with the channel buttons, left and right arrow keys, a swipe across the glass or a drag on the dial.
 - **Month / Year** selects films released from the start of the current calendar month or year through today (Spring server date). TMDB Discover ranks by descending average score with at least 100 votes. A period may have fewer than ten qualifying titles.
 - **Play trailer** or press T to open the official YouTube player when a trailer is available. Escape closes it. Page scrolling pauses during playback.
-
 - **Scroll** to move from the physical controls into the picture and select a numbered channel. GSAP ScrollTrigger synchronizes the camera with native scrolling. Scroll back to return to the set. Reduced motion keeps the physical controls in view.
 
-The lineup contains up to ten unique TMDB IDs. Films keep their rank if no official YouTube trailer is available. Responses are reused for ten minutes. An older Spring server that ignores the period parameter requires the client to filter rating-ordered yearly pages by date.
+Each lineup contains up to ten unique TMDB IDs. Films keep their rank when there is no official trailer. YouTube controls playback rights. If autoplay is blocked, press Play in the player. If embedding is restricted, try **Next official trailer** when offered or **Watch on YouTube**. A removed or private video may also be unavailable on YouTube.
 
 ### Earlier experiments retained outside the main navigation
 - **Explore** supports title search, genre, year, minimum rating, runtime, sorting and pagination.
@@ -22,19 +25,42 @@ The lineup contains up to ten unique TMDB IDs. Films keep their rank if no offic
 
 ## Architecture
 
-The browser calls `/api` on Next.js. A rewrite forwards requests to Spring Boot on port 8080. Only Spring authenticates with TMDB. The browser loads public artwork from TMDB’s image CDN and plays trailers through YouTube.
+The browser calls same-origin `/api` routes. A Next.js route handler reads `BACKEND_URL` at runtime and forwards supported requests to Spring Boot. Only Spring authenticates with TMDB. The browser loads artwork from TMDB's public image CDN and opens YouTube only after a playback request.
 
 | Layer | Responsibilities and technologies |
 | --- | --- |
-| Frontend | Next.js App Router, React, TypeScript and CSS |
+| Frontend | Next.js App Router, React, TypeScript, CSS perspective and GSAP ScrollTrigger |
 | REST API | Java 21, Spring Boot 3.5, Spring MVC, Bean Validation and Springdoc OpenAPI |
 | Services | Catalog queries, filtering and weighted recommendations |
-| Integration | Spring RestClient, connection and read timeouts, upstream error mapping |
+| Integration | Spring RestClient, Spring Cache, Caffeine and the YouTube IFrame Player API |
 | Build and tests | Maven Wrapper, JUnit 5, Mockito and MockMvc |
+| Delivery | Docker, Docker Compose and GitHub Actions |
 
-The current MVP is stateless. It does not require a database or user accounts. TMDB title search supports fewer filters than discovery, so genre, runtime, rating and sorting apply within each page of title matches. A filtered page can be empty even when later pages contain results.
+No database is required. Each Spring process caches genres, film details and result pages for ten minutes, up to 256 entries per cache. Requests for the same key share the load. Failed calls are not cached. The TMDB client defaults to a three-second connection timeout and a seven-second read timeout.
 
-## Run locally
+## Docker Compose
+
+Install Docker with Compose v2. Obtain a [TMDB API Read Access Token](https://www.themoviedb.org/settings/api). From the repository root, copy the template once and set `TMDB_TOKEN` in the ignored `.env` file. Do not include the Bearer prefix.
+
+```powershell
+Copy-Item .env.example .env
+# Set the token in .env before starting the services.
+docker compose up --build --detach --wait
+docker compose ps
+```
+
+Open [ZAPP REEL](http://localhost:3000). Only the frontend publishes a port. Compose sets `BACKEND_URL=http://backend:8080` on the private network. Stop with `docker compose down`.
+
+| Variable | Scope | Value |
+| --- | --- | --- |
+| `TMDB_TOKEN` | Spring | Required for live lineups. Keep it out of browser variables and image builds. |
+| `BACKEND_URL` | Next.js server | Spring origin, including scheme and port when needed, without `/api`. |
+| `WEB_PORT` | Compose | Host port for Next.js, default 3000. |
+| `PORT` | Each standalone process | Assigned by the host. Defaults to 8080 for Spring and 3000 for Next.js. |
+
+Both services return plain text `UP` on `GET /health` independently of TMDB. To check live credentials, open `/api/movies?period=month` through the frontend. For public HTTPS hosting, follow the [deployment guide](docs/DEPLOYMENT.md).
+
+## Run locally without Docker
 
 Install Git, JDK 21 and Node.js 24 with npm. Maven Wrapper is included. The examples use PowerShell.
 
@@ -57,6 +83,7 @@ $env:TMDB_TOKEN = [System.Net.NetworkCredential]::new('', (Read-Host 'TMDB read 
 
 ```powershell
 Set-Location frontend
+$env:BACKEND_URL = 'http://127.0.0.1:8080'
 npm.cmd ci
 npm.cmd run dev
 ```
@@ -71,7 +98,7 @@ Open [ZAPP REEL](http://localhost:3000) or explore the API in [Swagger UI](http:
 | GET | `/api/movies?period=month` | ZAPP REEL lineup. Use `period=year` for the annual selection. The period takes precedence over catalog filters. |
 | GET | `/api/shelves/{shelf}` | Browse trending, popular, top_rated or upcoming titles |
 | GET | `/api/movies?genre=28&minutes=120&rating=7&page=1` | Discover movies or add `q` to search by title |
-| GET | `/api/movies/{id}` | Retrieve movie details |
+| GET | `/api/movies/{id}` | Film details and unique official YouTube IDs in `trailers`. The compatible `trailer` field holds the first ID or null. |
 | POST | `/api/recommendations` | Rank candidates using the preferences below |
 
 Example recommendation request body
@@ -96,6 +123,10 @@ Set-Location backend
 Set-Location ../frontend
 npm.cmd run build
 ```
+
+The [CI workflow](.github/workflows/ci.yml) builds both production images, runs Maven verification, waits for healthy containers and checks the homepage, favicon and API responses without a TMDB token. It does not deploy the application.
+
+For a live playback check, switch periods, tune two channels and open a trailer. Confirm the video advances, pause and resume, then close it. Check that audio stops, scrolling resumes and the selected channel stays in place. Repeat with touch input and reduced motion. See [ROADMAP.md](ROADMAP.md) for the verification scope.
 
 ## Credits
 
