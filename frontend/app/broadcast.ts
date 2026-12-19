@@ -11,16 +11,17 @@ function read<T>(path: string): Promise<T> {
   const cached = cache.get(path);
   if (cached && cached.expires > Date.now())
     return cached.response as Promise<T>;
-  const response = fetch("/api/" + path, { signal: AbortSignal.timeout(12000) })
+  const timeout = AbortSignal.timeout(12000);
+  const response = fetch("/api/" + path, { signal: timeout })
     .then(async (res) => {
-      if (!res.ok)
-        throw new Error(
-          res.status === 429 ? "Signal busy" : "Signal unavailable",
-        );
+      if (res.status === 429) throw new Error("Signal busy");
+      if (res.status === 504) throw new Error("Signal timed out");
+      if (!res.ok) throw new Error("Signal unavailable");
       return res.json();
     })
     .catch((err) => {
       cache.delete(path);
+      if (timeout.aborted) throw new Error("Signal timed out");
       throw err;
     });
   cache.set(path, { response, expires: Date.now() + 600000 });
@@ -64,24 +65,31 @@ export function useBroadcast<T>(key: string) {
   useEffect(() => {
     if (!key) return;
     let active = true;
-    const request =
-      key === "month" || key === "year" ? lineup(key) : read<T>(key);
-    request
-      .then((data) => {
-        if (active) set({ key, data: data as T });
-      })
-      .catch((err) => {
-        if (active)
-          set({
-            key,
-            error:
-              err.message === "Signal busy"
-                ? err.message
-                : "Signal unavailable",
+    set({ key });
+    // Skip intermediate channels while the dial is moving.
+    const timer = setTimeout(
+      () => {
+        const request =
+          key === "month" || key === "year" ? lineup(key) : read<T>(key);
+        request
+          .then((data) => {
+            if (active) set({ key, data: data as T });
+          })
+          .catch((err) => {
+            if (active)
+              set({
+                key,
+                error: ["Signal busy", "Signal timed out"].includes(err.message)
+                  ? err.message
+                  : "Signal unavailable",
+              });
           });
-      });
+      },
+      key.startsWith("movies/") && !cache.has(key) ? 120 : 0,
+    );
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, [key, attempt]);
   return {

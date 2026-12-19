@@ -65,7 +65,7 @@ export default function ZappReel() {
   const film = movies[channel];
   const genres = useBroadcast<Genre[]>("genres");
   const video = useBroadcast<{ trailer: string | null }>(
-    film ? "movies/" + film.id : "",
+    on && film ? "movies/" + film.id : "",
   );
   const trailer = video.data?.trailer;
   function togglePower() {
@@ -103,7 +103,7 @@ export default function ZappReel() {
           <h1>
             ZAPP <span>REEL</span>
           </h1>
-          <span className={s.live}>
+          <span className={s.live} role="status">
             <i />
             {on ? "On air" : "Standby"}
           </span>
@@ -131,12 +131,24 @@ export default function ZappReel() {
                   }}
                 >
                   {on ? (
-                    <div className={s.signal}>
+                    <div
+                      className={s.signal}
+                      aria-live="polite"
+                      aria-atomic="true"
+                    >
                       {film ? (
                         <div className={s.program} key={film.id}>
                           {(film.backdrop || film.poster) && (
                             <img
                               alt=""
+                              decoding="async"
+                              fetchPriority="high"
+                              srcSet={
+                                film.backdrop
+                                  ? `${cdn(film.backdrop, "w780")} 780w, ${cdn(film.backdrop)} 1280w`
+                                  : undefined
+                              }
+                              sizes="100vw"
                               src={cdn((film.backdrop || film.poster)!)}
                             />
                           )}
@@ -144,7 +156,7 @@ export default function ZappReel() {
                             CH.{pad(channel + 1)}
                             <small>{year ? "This year" : "This month"}</small>
                           </div>
-                          <div className={s.copy} aria-live="polite">
+                          <div className={s.copy}>
                             <h2>{film.title}</h2>
                             <div>
                               {[
@@ -158,7 +170,11 @@ export default function ZappReel() {
                                 .join(" · ")}
                             </div>
                             {trailer ? (
-                              <button onClick={() => play(true)}>
+                              <button
+                                aria-haspopup="dialog"
+                                aria-keyshortcuts="T"
+                                onClick={() => play(true)}
+                              >
                                 <Play size={16} fill="currentColor" /> Play
                                 trailer
                               </button>
@@ -268,6 +284,7 @@ export default function ZappReel() {
                   </span>
                   <button
                     aria-label="Power"
+                    aria-keyshortcuts="P"
                     aria-pressed={on}
                     onClick={togglePower}
                   >
@@ -309,7 +326,12 @@ export default function ZappReel() {
             ))}
           </div>
           <div className={s.controls}>
-            <button aria-label="Power" aria-pressed={on} onClick={togglePower}>
+            <button
+              aria-label="Power"
+              aria-keyshortcuts="P"
+              aria-pressed={on}
+              onClick={togglePower}
+            >
               <Power size={18} />
             </button>
             <button aria-pressed={!year} onClick={() => switchPeriod(false)}>
