@@ -2,6 +2,10 @@
 
 *Tune in. Discover cinema.*
 
+[Live Demo](https://zapp-reel.vercel.app) · [Spring Boot API](https://zapp-reel-api.onrender.com/api/movies?period=month) · [API health](https://zapp-reel-api.onrender.com/health)
+
+Open the demo and press **Power**. The free backend can take about a minute to wake up. The TV displays **Establishing signal…** while it reconnects.
+
 ZAPP REEL turns a vintage television into a film guide. Each channel features a highly rated release from this month or this year. Tune the dial, explore the screen and play official trailers without an account. The application does not store or stream full films.
 
 ![ZAPP REEL on desktop, tuned to a film in the annual lineup](docs/images/desktop.jpg)

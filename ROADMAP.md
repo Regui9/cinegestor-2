@@ -21,11 +21,12 @@ La rama de desarrollo es `creative/on-air`. El diseño anterior se conserva en `
 - [x] Comprobación de errores y respuesta vacía en el navegador. Axe no detectó infracciones en las comprobaciones automáticas de tres estados del CRT. No equivale a una auditoría manual completa.
 - [x] [GitHub Actions en a53d664](https://github.com/Regui9/cinegestor-2/actions/runs/50544962024) construyó ambas imágenes, esperó los controles de salud y verificó la conexión de Next.js con Spring sin credenciales. Este resultado corresponde a la versión anterior a los cambios de arranque en frío.
 
-## Antes de compartir el sitio
+## Publicación y verificación en producción
 
-- [ ] Aplicar el Blueprint de Render Free con el secreto de TMDB e importar el frontend en Vercel Hobby con el origen HTTPS de Spring. Confirmar ambas rutas de salud, períodos y fichas en los dos dominios.
-- [ ] Confirmar el arranque en frío real y la ejecución de Compose en CI para la revisión publicada. Agregar al README y a VUELA únicamente la URL de producción verificada.
-- [ ] Verificar en el dominio público el origen, la referencia HTTP, los controles de reproducción, el audio al cerrar y el enlace externo. Completar la prueba en un teléfono físico y en navegadores adicionales.
+- [x] [Frontend en Vercel Hobby](https://zapp-reel.vercel.app) y [Spring en Render Free](https://zapp-reel-api.onrender.com/health) con la revisión `391ebb8`. [GitHub Actions](https://github.com/Regui9/cinegestor-2/actions/runs/50643856613) verificó Compose. Se conserva el punto de recuperación local `recovery/pre-render-a53d664`.
+- [x] En ambos dominios se verificaron salud, ocho películas del mes, diez del año y las 18 fichas con IDs de tráiler únicos. Una primera consulta mensual devolvió 504. Las siguientes respondieron 200. No se atribuyó el timeout a una causa específica.
+- [x] Chrome en incógnito sin inicio de sesión, encendido, cambio de canal, períodos, reproducción y fin del indicador de audio al cerrar. En Chrome de escritorio y móvil emulado avanzaron dos tráileres oficiales del mismo título. Se comprobaron origen, Referer, enlaces de YouTube, cierre, canal y scroll. En escritorio también se verificaron pausa y reanudación. Se probaron gestos, teclado, movimiento reducido y scroll reversible.
+- [ ] Medir el tiempo de reactivación tras un reposo confirmado de Render. Completar la prueba en un teléfono físico y en navegadores adicionales.
 
 ## Alcance
 

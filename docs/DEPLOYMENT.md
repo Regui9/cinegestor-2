@@ -1,5 +1,14 @@
 # Publishing ZAPP REEL
 
+## Live services
+
+| Service | Production origin | Health |
+| --- | --- | --- |
+| Next.js on Vercel Hobby | [ZAPP REEL](https://zapp-reel.vercel.app) | [Frontend health](https://zapp-reel.vercel.app/health) |
+| Spring Boot on Render Free | [Monthly lineup](https://zapp-reel-api.onrender.com/api/movies?period=month) | [Backend health](https://zapp-reel-api.onrender.com/health) |
+
+Both services deployed [391ebb8](https://github.com/Regui9/cinegestor-2/commit/391ebb8cf6ce56f416d00919563ef89a0174f4de) from `creative/on-air`. The Vercel project is `zapp-reel` with `BACKEND_URL=https://zapp-reel-api.onrender.com` in Production. The original Vercel domain remains an alias. The Render Blueprint was created from the public Git URL. Check the deployed commit on Render after backend changes. If automatic deployment is unavailable, use **Manual Deploy → Deploy latest commit** after CI passes.
+
 ## A. Render Free and Vercel Hobby
 
 Use `Regui9/cinegestor-2` on `creative/on-air` for both services. Check [CI](https://github.com/Regui9/cinegestor-2/actions) for the exact commit. Keep the [TMDB API Read Access Token](https://www.themoviedb.org/settings/api) in the Spring runtime only. Stop if a provider requires a card or a paid plan.
@@ -8,7 +17,7 @@ Use `Regui9/cinegestor-2` on `creative/on-air` for both services. Check [CI](htt
 
 1. In the [Render dashboard](https://dashboard.render.com/), choose **New → Blueprint**, connect the GitHub repository and select the branch above. Use [render.yaml](../render.yaml) at the repository root. Review the single Free Docker web service. Update an existing service instead of creating a duplicate.
 2. Enter `TMDB_TOKEN` without the Bearer prefix at the [Blueprint prompt](https://render.com/docs/blueprint-spec). For existing services use **Environment**. Apply the deployment. The service root is `backend`, Dockerfile path `./Dockerfile`, context `.` and health check `/health`. Spring reads Render's `PORT`. Leave the start command empty.
-3. Copy the assigned HTTPS origin. Run the API checks below before connecting Vercel. Subsequent automatic deployments require passing CI.
+3. Copy the assigned HTTPS origin. Run the API checks below before connecting Vercel. The Blueprint requests automatic deployments after passing CI when a connected Git provider supports them.
 
 [Render Free](https://render.com/docs/free) can sleep after 15 minutes without inbound traffic. Waking up can take about a minute. Next.js limits each upstream request to 11 seconds. The CRT shows **Establishing signal…** and retries failed reads up to five times over roughly 65 seconds. The final request can take another 12 seconds. If **Retry** persists, check the deployment and credentials. A healthy process can still return 503 for a missing or rejected token. There are no scheduled keep-alive requests.
 
@@ -16,7 +25,7 @@ Use `Regui9/cinegestor-2` on `creative/on-air` for both services. Check [CI](htt
 
 1. In [Vercel](https://vercel.com/new), import the repository in a personal [Hobby](https://vercel.com/docs/plans/hobby) workspace for an eligible demo. Set **Root Directory** to `frontend` and **Framework Preset** to **Next.js**. Keep framework build and output defaults. The server handles `/api` and `/health`.
 2. Set the **Production** variable `BACKEND_URL` to the Render HTTPS origin without a trailing slash or `/api`. Never add TMDB credentials here.
-3. Check the [production branch](https://vercel.com/docs/git) under **Settings → Environments → Production → Branch Tracking**. Set `creative/on-air` and deploy that branch. If import initially selects `main`, verify the branch and commit of the production deployment after changing it. Redeploy after environment changes.
+3. Check the [production branch](https://vercel.com/docs/git) under **Settings → Environments → Production → Branch Tracking**. Set `creative/on-air`. If import initially selected `main`, open **Deployments → Deployments actions → Create Deployment**, select `creative/on-air`, check the commit and choose **Deploy to Production**. Redeploy the correct branch after environment changes.
 4. Check the assigned production domain in a signed-out browser. Share it only after the public checks pass.
 
 ### API checks
