@@ -2,6 +2,9 @@
 
 ## Publicación de ZAPP REEL
 
+- Se prepara Spring en Render Free con Docker y Next.js en Vercel Hobby. El Blueprint solicita el secreto al crear el servicio. El servidor de Next.js solo necesita el origen HTTPS de Spring. Se conserva Compose como alternativa local.
+- El CRT reintenta lecturas ante fallos de red, timeout y respuestas 502, 503 o 504. Los cinco reintentos se programan a los 2, 7, 17, 35 y 65 segundos desde el inicio, dejando al menos un segundo entre un fallo y el siguiente intento. Cambiar de canal o período cancela el temporizador de la consulta anterior. Un 429 requiere acción manual. No se mantiene despierto el servicio en segundo plano.
+
 - Arquitectura pública sin cuentas ni base de datos. Las únicas dependencias de ejecución propias son Next.js y Spring Boot. El navegador consulta rutas del mismo origen. El servidor de Next.js resuelve `BACKEND_URL` al recibir cada petición y solo reenvía las rutas de la API habilitadas.
 - Spring Cache y Caffeine mantienen tres cachés locales con 256 entradas cada una y vencimiento a los diez minutos. Las claves de páginas incluyen una copia de los parámetros, incluidas las fechas. Una carga simultánea por clave evita solicitudes repetidas. Un error no reemplaza una respuesta válida por una lista vacía.
 - El reproductor se monta después de una acción explícita. La API de YouTube recibe el origen real de la página y la política de referencia conserva el origen al cruzar dominios. Se manejan los avisos de autoplay y los errores 100, 101, 150 y 153. El usuario decide si prueba otra alternativa oficial de TMDB o abre el enlace externo. No se intenta sortear un bloqueo.

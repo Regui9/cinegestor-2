@@ -88,7 +88,11 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [ZAPP REEL](http://localhost:3000) or explore the API in [Swagger UI](http://localhost:8080/swagger-ui/index.html). Without a token, catalog requests return HTTP 503. Restart Spring after changing the token. Stop each server with Ctrl+C and clear the backend session variable with `Remove-Item Env:TMDB_TOKEN`.
+Open [ZAPP REEL](http://localhost:3000) in a standalone browser or explore the API in [Swagger UI](http://localhost:8080/swagger-ui/index.html). Without a token, catalog requests return HTTP 503. Restart Spring after changing the token. Stop each server with Ctrl+C and clear the backend session variable with `Remove-Item Env:TMDB_TOKEN`.
+
+If a trailer stays black in VS Code's integrated browser, open the same page directly in Chrome. In local testing, two embeds stalled in the editor while the same first trailer played with audio in Chrome. The external YouTube link remains available.
+
+On a cold start, **Establishing signal…** stays on the CRT while the catalog reconnects. Failed reads have up to five automatic retries, then a manual **Retry** option. See the [Render and Vercel setup](docs/DEPLOYMENT.md) for timeouts and live checks.
 
 ## API
 

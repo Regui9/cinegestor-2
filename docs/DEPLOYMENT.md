@@ -1,26 +1,47 @@
 # Publishing ZAPP REEL
 
-Use **Render Free** for a low-traffic portfolio demo or **Docker Compose on an existing server** for an always-on installation. Both paths use the same Dockerfiles. Neither requires a database.
+## A. Render Free and Vercel Hobby
 
-Start with a passing [CI run](https://github.com/Regui9/cinegestor-2/actions) on `creative/on-air`. Obtain an API Read Access Token from [TMDB](https://www.themoviedb.org/settings/api). Keep the raw value in the backend runtime environment only. Never put it in the frontend, Git, a URL or a Dockerfile.
+Use `Regui9/cinegestor-2` on `creative/on-air` for both services. Check [CI](https://github.com/Regui9/cinegestor-2/actions) for the exact commit. Keep the [TMDB API Read Access Token](https://www.themoviedb.org/settings/api) in the Spring runtime only. Stop if a provider requires a card or a paid plan.
 
-## A. Render Free
+### Spring Boot on Render
 
-1. Sign in to the [Render dashboard](https://dashboard.render.com/). Choose **New → Web Service** and connect `Regui9/cinegestor-2` through GitHub. Select `creative/on-air`. Use a unique service name.
-2. Create the backend first. Repeat the same steps for the frontend in the same region. For each, choose **Docker**, **Free**, leave the start command empty and set **Health Check Path** to `/health`. Paths are relative to each [root directory](https://render.com/docs/monorepo-support). Leave the platform-provided `PORT` in place.
+1. In the [Render dashboard](https://dashboard.render.com/), choose **New → Blueprint**, connect the GitHub repository and select the branch above. Use [render.yaml](../render.yaml) at the repository root. Review the single Free Docker web service. Update an existing service instead of creating a duplicate.
+2. Enter `TMDB_TOKEN` without the Bearer prefix at the [Blueprint prompt](https://render.com/docs/blueprint-spec). For existing services use **Environment**. Apply the deployment. The service root is `backend`, Dockerfile path `./Dockerfile`, context `.` and health check `/health`. Spring reads Render's `PORT`. Leave the start command empty.
+3. Copy the assigned HTTPS origin. Run the API checks below before connecting Vercel. Subsequent automatic deployments require passing CI.
 
-| Render setting | Backend | Frontend |
-| --- | --- | --- |
-| Root Directory | `backend` | `frontend` |
-| Dockerfile Path | `./Dockerfile` | `./Dockerfile` |
-| Docker Build Context Directory | `.` | `.` |
-| Environment | `TMDB_TOKEN` | `BACKEND_URL` |
+[Render Free](https://render.com/docs/free) can sleep after 15 minutes without inbound traffic. Waking up can take about a minute. Next.js limits each upstream request to 11 seconds. The CRT shows **Establishing signal…** and retries failed reads up to five times over roughly 65 seconds. The final request can take another 12 seconds. If **Retry** persists, check the deployment and credentials. A healthy process can still return 503 for a missing or rejected token. There are no scheduled keep-alive requests.
 
-3. For the backend, set `TMDB_TOKEN` without the `Bearer` prefix. Click **Deploy Web Service**. Once live, open its HTTPS URL followed by `/health`, then `/api/movies?period=month`. Both should return HTTP 200. The first returns plain text `UP` and the second returns a JSON lineup.
-4. Set the frontend's `BACKEND_URL` to the exact HTTPS origin assigned to the backend, with no trailing slash or `/api`. Free web services cannot receive private-network requests, so this option exposes Spring publicly. Deploy the frontend and share its HTTPS URL.
-5. For future pushes, select [After CI Checks Pass](https://render.com/docs/deploys) for each service or turn off automatic deployments and deploy manually.
+### Next.js on Vercel
 
-[Render Free limits](https://render.com/docs/free) include 750 running hours per workspace per calendar month. Two simultaneously running services consume those hours in 375 hours. Bandwidth and build limits also apply. Services sleep after 15 minutes of inactivity and can take about a minute to wake, longer than the app's timeout. If the first request fails, wait for Spring to wake and select **Retry**. This tier suits demos with intermittent traffic. Keep payment details unset and stop if the provider requests billing information.
+1. In [Vercel](https://vercel.com/new), import the repository in a personal [Hobby](https://vercel.com/docs/plans/hobby) workspace for an eligible demo. Set **Root Directory** to `frontend` and **Framework Preset** to **Next.js**. Keep framework build and output defaults. The server handles `/api` and `/health`.
+2. Set the **Production** variable `BACKEND_URL` to the Render HTTPS origin without a trailing slash or `/api`. Never add TMDB credentials here.
+3. Check the [production branch](https://vercel.com/docs/git) under **Settings → Environments → Production → Branch Tracking**. Set `creative/on-air` and deploy that branch. If import initially selects `main`, verify the branch and commit of the production deployment after changing it. Redeploy after environment changes.
+4. Check the assigned production domain in a signed-out browser. Share it only after the public checks pass.
+
+### API checks
+
+Run in PowerShell for each assigned HTTPS origin. The movie detail endpoint includes the official trailer IDs.
+
+```powershell
+$base = Read-Host 'HTTPS origin without trailing slash'
+if ((Invoke-RestMethod "$base/health") -ne 'UP') { throw 'Health check failed' }
+foreach ($period in 'month','year') {
+    $result = Invoke-RestMethod "$base/api/movies?period=$period" -TimeoutSec 90
+    if ($null -eq $result.movies) { throw 'Missing lineup' }
+    $ids = @($result.movies | ForEach-Object { $_.id })
+    if ($ids.Count -gt 10 -or @($ids | Sort-Object -Unique).Count -ne $ids.Count) { throw 'Invalid lineup' }
+    foreach ($id in $ids) {
+        $detail = Invoke-RestMethod "$base/api/movies/$id"
+        if ($detail.movie.id -ne $id -or $null -eq $detail.trailers) { throw 'Invalid detail' }
+        $videos = $detail.trailers
+        if ($detail.trailer -ne $videos[0] -or @($videos | Sort-Object -Unique).Count -ne $videos.Count -or ($videos -notmatch '^[A-Za-z0-9_-]{11}$')) { throw 'Invalid trailers' }
+    }
+    "$period OK ($($ids.Count) films)"
+}
+```
+
+If the Next.js check hits a cold backend, repeat after the service wakes. A valid period can be empty. Use a populated period for player checks.
 
 ## B. Existing Linux host with Docker Compose and Caddy
 

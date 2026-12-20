@@ -14,15 +14,17 @@ La rama de desarrollo es `creative/on-air`. El diseño anterior se conserva en `
 
 - [x] Maven verify con 21 pruebas. Incluyen límites de fecha, año bisiesto, orden, duplicados, ausencia de resultados, caché, errores, selección de tráileres y salud sin credenciales.
 - [x] Compilación de producción de Next.js y ejecución standalone con Chrome. Se probaron encendido, apagado, ambas programaciones, cambios de canal, navegación táctil emulada y por teclado, movimiento reducido y scroll hasta la lista numerada y de regreso.
-- [x] Cuatro tráileres reales en escritorio y uno en móvil emulado. Se observó el avance del video, pausa, reanudación, retirada del iframe al cerrar y conservación de canal y scroll. No se midió la salida de audio por separado.
-- [x] Prueba aislada del cambio de alternativa y de eventos 100, 101, 150, 153 y bloqueo de autoplay. El servidor local con acceso a TMDB aún devuelve un único ID.
+- [x] Spring y Next.js locales con TMDB real. Se verificaron ocho IDs mensuales y diez anuales únicos, sus fichas y la correspondencia entre `trailer` y `trailers`.
+- [x] Chrome de escritorio y móvil emulado reprodujeron dos alternativas reales del mismo título. Se comprobó avance, decodificación de audio, cierre del iframe, canal y scroll. En escritorio también se probó pausa y reanudación. El indicador de audio de Chrome se apagó al cerrar. No se midió el sonido físico.
+- [x] Pruebas aisladas de eventos 100, 101, 150, 153 y bloqueo de autoplay. En VS Code se reprodujo la pantalla negra con dos tráileres de Avengers. La referencia HTTP era correcta y la red mostró el documento y los scripts con 200, sin solicitudes de reproducción observadas. El primer tráiler funcionó en Chrome externo en el mismo equipo. No se pudo aislar el componente interno que falló.
+- [x] Chrome con errores HTTP inducidos y recuperación contra Spring real. Se verificaron el límite de cinco reintentos, la recuperación manual y automática, el cambio de período y la ausencia de reintentos ante 429.
 - [x] Comprobación de errores y respuesta vacía en el navegador. Axe no detectó infracciones en las comprobaciones automáticas de tres estados del CRT. No equivale a una auditoría manual completa.
-- [x] [GitHub Actions](https://github.com/Regui9/cinegestor-2/actions/runs/50544789910) construyó ambas imágenes, esperó los controles de salud y verificó la conexión de Next.js con Spring sin credenciales.
+- [x] [GitHub Actions en a53d664](https://github.com/Regui9/cinegestor-2/actions/runs/50544962024) construyó ambas imágenes, esperó los controles de salud y verificó la conexión de Next.js con Spring sin credenciales. Este resultado corresponde a la versión anterior a los cambios de arranque en frío.
 
 ## Antes de compartir el sitio
 
-- [ ] Elegir alojamiento, configurar el secreto de TMDB en Spring y el origen del backend en Next.js. Publicar con HTTPS y verificar los dos endpoints de salud.
-- [ ] Probar las consultas directas de período y un título con varios tráileres oficiales con el nuevo Spring conectado a TMDB. Las pruebas locales con datos reales conservaron el proceso anterior y la ruta de compatibilidad.
+- [ ] Aplicar el Blueprint de Render Free con el secreto de TMDB e importar el frontend en Vercel Hobby con el origen HTTPS de Spring. Confirmar ambas rutas de salud, períodos y fichas en los dos dominios.
+- [ ] Confirmar el arranque en frío real y la ejecución de Compose en CI para la revisión publicada. Agregar al README y a VUELA únicamente la URL de producción verificada.
 - [ ] Verificar en el dominio público el origen, la referencia HTTP, los controles de reproducción, el audio al cerrar y el enlace externo. Completar la prueba en un teléfono físico y en navegadores adicionales.
 
 ## Alcance

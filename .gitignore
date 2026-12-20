@@ -37,6 +37,7 @@ Thumbs.db
 target/
 node_modules/
 .next/
+.vercel/
 *.tsbuildinfo
 .idea/
 *.log

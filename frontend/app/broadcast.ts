@@ -6,6 +6,11 @@ const cache = new Map<
   { expires: number; response: Promise<unknown> }
 >();
 
+// Give a sleeping service about a minute, even if the gateway fails fast.
+const wakeWindow = 65000;
+const retryAt = [2000, 7000, 17000, 35000, wakeWindow];
+class TemporaryFailure extends Error {}
+
 // Share in-flight requests, including React's development remount.
 function read<T>(path: string): Promise<T> {
   const cached = cache.get(path);
@@ -15,13 +20,17 @@ function read<T>(path: string): Promise<T> {
   const response = fetch("/api/" + path, { signal: timeout })
     .then(async (res) => {
       if (res.status === 429) throw new Error("Signal busy");
-      if (res.status === 504) throw new Error("Signal timed out");
+      if (res.status === 504) throw new TemporaryFailure("Signal timed out");
+      if (res.status === 502 || res.status === 503)
+        throw new TemporaryFailure("Signal unavailable");
       if (!res.ok) throw new Error("Signal unavailable");
       return res.json();
     })
     .catch((err) => {
       cache.delete(path);
-      if (timeout.aborted) throw new Error("Signal timed out");
+      if (timeout.aborted) throw new TemporaryFailure("Signal timed out");
+      if (err instanceof TypeError)
+        throw new TemporaryFailure("Signal unavailable");
       throw err;
     });
   cache.set(path, { response, expires: Date.now() + 600000 });
@@ -59,32 +68,52 @@ async function lineup(period: string): Promise<Movie[]> {
 
 export function useBroadcast<T>(key: string) {
   const [attempt, retry] = useState(0);
-  const [state, set] = useState<{ key: string; data?: T; error?: string }>({
+  const [state, set] = useState<{
+    key: string;
+    data?: T;
+    error?: string;
+    reconnecting?: boolean;
+  }>({
     key: "",
   });
   useEffect(() => {
     if (!key) return;
     let active = true;
     set({ key });
+    const started = Date.now();
+    let retries = 0;
+    async function tune() {
+      try {
+        const data = await (key === "month" || key === "year"
+          ? lineup(key)
+          : read<T>(key));
+        if (active) set({ key, data: data as T });
+      } catch (err) {
+        if (!active) return;
+        const elapsed = Date.now() - started;
+        const next = retryAt[retries++];
+        if (
+          err instanceof TemporaryFailure &&
+          next !== undefined &&
+          elapsed < wakeWindow
+        ) {
+          set({ key, reconnecting: true });
+          timer = setTimeout(tune, Math.max(1000, next - elapsed));
+          return;
+        }
+        set({
+          key,
+          error:
+            err instanceof Error &&
+            ["Signal busy", "Signal timed out"].includes(err.message)
+              ? err.message
+              : "Signal unavailable",
+        });
+      }
+    }
     // Skip intermediate channels while the dial is moving.
-    const timer = setTimeout(
-      () => {
-        const request =
-          key === "month" || key === "year" ? lineup(key) : read<T>(key);
-        request
-          .then((data) => {
-            if (active) set({ key, data: data as T });
-          })
-          .catch((err) => {
-            if (active)
-              set({
-                key,
-                error: ["Signal busy", "Signal timed out"].includes(err.message)
-                  ? err.message
-                  : "Signal unavailable",
-              });
-          });
-      },
+    let timer = setTimeout(
+      tune,
       key.startsWith("movies/") && !cache.has(key) ? 120 : 0,
     );
     return () => {

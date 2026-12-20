@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: zapp-reel-api
+    runtime: docker
+    plan: free
+    branch: creative/on-air
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: TMDB_TOKEN
+        sync: false

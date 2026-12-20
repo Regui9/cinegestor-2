@@ -188,7 +188,9 @@ export default function ZappReel() {
                               <span>
                                 {video.data
                                   ? "Official trailer unavailable"
-                                  : "Tuning…"}
+                                  : video.reconnecting
+                                    ? "Establishing signal…"
+                                    : "Tuning…"}
                               </span>
                             )}
                           </div>
@@ -199,7 +201,9 @@ export default function ZappReel() {
                         </button>
                       ) : (
                         <span role="status">
-                          {list.data ? "No qualifying films yet" : "Tuning…"}
+                          {list.data
+                            ? "No qualifying films yet"
+                            : "Establishing signal…"}
                         </span>
                       )}
                     </div>
