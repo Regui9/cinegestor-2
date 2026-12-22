@@ -1,8 +1,21 @@
-﻿# CineGestor 2.0
+# ZAPP REEL
 
-A movie discovery app built for the VUELA portfolio. A Java 21 backend integrates with TMDB, serves a REST API and ranks movies according to the viewer’s mood, preferences and available time. The Next.js interface presents film details and embeds official YouTube trailers.
+[Live demo](https://zapp-reel.vercel.app) · [Demo source and setup](https://github.com/Regui9/cinegestor-2/blob/creative/on-air/README.md) · [Mobile screenshot](https://github.com/Regui9/cinegestor-2/blob/creative/on-air/docs/images/mobile.jpg)
 
-## Features
+ZAPP REEL helps viewers choose a film. The Java backend queries TMDB and ranks candidates by mood, genre, audience rating and viewing preferences. The Next.js interface brings film details and official trailers together.
+
+**Try the live demo.** Press **Power** on the television, select **Month** or **Year**, then use the arrow keys or the dial to change channels. The API may take about a minute to wake up. A film needs an available official trailer for playback.
+
+![ZAPP REEL live demo showing the annual film lineup on a vintage television](https://github.com/Regui9/cinegestor-2/blob/creative/on-air/docs/images/desktop.jpg?raw=true)
+
+## Which version am I looking at?
+
+| Version | What to explore |
+| --- | --- |
+| [`creative/on-air`](https://github.com/Regui9/cinegestor-2/tree/creative/on-air) | The television interface shown above. The deployed app uses a monthly or yearly lineup. See the [deployment guide](https://github.com/Regui9/cinegestor-2/blob/creative/on-air/docs/DEPLOYMENT.md) for that version. |
+| `main` | The catalog, search and recommendation experience. The setup instructions, endpoints and tests below apply to this branch. |
+
+## Features on `main`
 
 - **Home** highlights a featured film, weekly trends, popular titles, top-rated movies and upcoming releases.
 - **Explore** supports title search, genre, year, minimum rating, runtime, sorting and pagination.
@@ -22,6 +35,10 @@ The browser calls `/api` on Next.js. A rewrite forwards requests to Spring Boot 
 | Build and tests | Maven Wrapper, JUnit 5, Mockito and MockMvc |
 
 The current MVP is stateless. It does not require a database or user accounts. TMDB title search supports fewer filters than discovery, so genre, runtime, rating and sorting apply within each page of title matches. A filtered page can be empty even when later pages contain results.
+
+## Limitations
+
+The service depends on TMDB availability and metadata. It embeds authorized trailers from YouTube and does not host full movies. The recommendation score orders the results for a single request. The app stores no viewing history and does not learn from previous sessions.
 
 ## Run locally
 
@@ -50,7 +67,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [CineGestor](http://localhost:3000) or explore the API in [Swagger UI](http://localhost:8080/swagger-ui/index.html). Without a token, catalog requests return HTTP 503. Restart Spring after changing the token. Stop each server with Ctrl+C and clear the backend session variable with `Remove-Item Env:TMDB_TOKEN`.
+Open [ZAPP REEL](http://localhost:3000) or explore the API in [Swagger UI](http://localhost:8080/swagger-ui/index.html). Without a token, catalog requests return HTTP 503. Restart Spring after changing the token. Stop each server with Ctrl+C and clear the backend session variable with `Remove-Item Env:TMDB_TOKEN`.
 
 ## API
 
@@ -75,6 +92,8 @@ Example recommendation request body
 ```
 
 ## Verification
+
+[CineTests](backend/src/test/java/dev/vuela/CineTests.java) covers missing API credentials, invalid request parameters, recommendation scoring and the runtime limit. To check the integration with live data, use a valid server-side token, search for a film, try a runtime filter and open a result with a trailer. See the [roadmap](ROADMAP.md) for outstanding checks and [technical decisions](DECISIONS.md) for the ranking rules.
 
 From the repository root, run the backend tests and build the frontend after installing its dependencies. The Java tests run without a TMDB token.
 
